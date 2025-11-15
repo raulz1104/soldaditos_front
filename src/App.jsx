@@ -1,10 +1,12 @@
+import React from "react";
+import BarraNavegacion from "./componentes/BarraNavegacion"
+import Rutas from "./enrutador/Rutas";
 
-import React from "react";          
-import Home from "./vistas/Inicio";
-
-function App() {
-  console.log("🚀 App.jsx SE ESTÁ EJECUTANDO");
-  return <Home />;
+export default function App() {
+  return (
+    <>
+      <BarraNavegacion />
+      <Rutas />
+    </>
+  );
 }
-
-export default App;

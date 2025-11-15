@@ -22,8 +22,9 @@ export default function AboutUs() {
       <section className="page-section">
         <h1 className="page-title">Nosotros</h1>
         <p className="page-subtitle">
-          Somos el equipo detrás de Soldaditos, un proyecto para el curso donde
-          combinamos backend, frontend y diseño de juego.
+          Somos el equipo de estudiantes detrás de Soldaditos, un proyecto desarrollado
+        para el curso IIC2513. Este proyecto integra un backend propio, 
+        autenticación, tablero interactivo y una API para controlar el juego.
         </p>
 
         <div className="page-grid page-grid--three">

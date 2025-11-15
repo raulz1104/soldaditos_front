@@ -1,33 +1,57 @@
-import React from "react";
+import React, { useState } from "react";
+import { apiPost } from "../servicios/api";
 
 export default function Registro() {
+  const [form, setForm] = useState({
+    nombre: "",
+    email: "",
+    contraseña: "",
+  });
+
+  const [mensaje, setMensaje] = useState("");
+
+  const manejarCambio = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const enviar = async (e) => {
+    e.preventDefault();
+
+    const respuesta = await apiPost("/auth/register", form);
+
+    if (respuesta.error) {
+      setMensaje(respuesta.error);
+    } else {
+      setMensaje("Usuario registrado correctamente.");
+    }
+  };
+
   return (
-    <div className="page">
-      <section className="page-section">
-        <h1 className="page-title">Registro</h1>
-        <p className="page-subtitle">Crea tu cuenta para comenzar a jugar.</p>
+    <div style={{ padding: "20px" }}>
+      <h1>Registro</h1>
 
-        <form className="form">
-          <label>
-            Usuario:
-            <input type="text" placeholder="Elige un usuario" />
-          </label>
+      <form onSubmit={enviar}>
+        <input
+          name="nombre"
+          placeholder="Nombre"
+          onChange={manejarCambio}
+        /><br />
+        <input
+          name="email"
+          placeholder="Email"
+          onChange={manejarCambio}
+        /><br />
+        <input
+          type="password"
+          name="contraseña"
+          placeholder="Contraseña"
+          onChange={manejarCambio}
+        /><br />
 
-          <label>
-            Correo:
-            <input type="email" placeholder="Ingresa tu correo" />
-          </label>
+        <button type="submit">Registrarse</button>
+      </form>
 
-          <label>
-            Contraseña:
-            <input type="password" placeholder="Elige una contraseña" />
-          </label>
-
-          <button className="home-cta-primary" type="submit">
-            Registrarse
-          </button>
-        </form>
-      </section>
+      <p>{mensaje}</p>
     </div>
   );
 }

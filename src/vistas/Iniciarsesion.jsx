@@ -1,42 +1,43 @@
-import React from "react";
+import React, { useState, useContext } from "react";
+import { apiPost } from "../servicios/api";
+import { AuthContext } from "../contexto/AuthContext";
 import { useNavigate } from "react-router-dom";
 
-export default function InicioSesion() {
+export default function IniciarSesion() {
+  const [form, setForm] = useState({ email: "", contraseña: "" });
+  const [mensaje, setMensaje] = useState("");
+
+  const { login } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  const irRegistro = () => navigate("/registro");
+  const manejarCambio = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const enviar = async (e) => {
+    e.preventDefault();
+
+    const respuesta = await apiPost("/auth/login", form);
+
+    if (respuesta.error) {
+      setMensaje(respuesta.error);
+    } else {
+      login(respuesta.usuario, respuesta.token);
+      navigate("/"); 
+    }
+  };
 
   return (
-    <div className="page">
-      <section className="page-section page-section--center">
-        <h1 className="page-title">Iniciar sesión</h1>
-        <p className="page-subtitle">
-          Ingresa tus credenciales para continuar.
-        </p>
+    <div style={{ padding: "20px" }}>
+      <h1>Iniciar Sesión</h1>
 
-        <form className="form">
-          <label>
-            Usuario:
-            <input type="text" placeholder="Ingresa tu usuario" />
-          </label>
+      <form onSubmit={enviar}>
+        <input name="email" placeholder="Email" onChange={manejarCambio} /><br />
+        <input type="password" name="contraseña" placeholder="Contraseña" onChange={manejarCambio} /><br />
+        <button type="submit">Ingresar</button>
+      </form>
 
-          <label>
-            Contraseña:
-            <input type="password" placeholder="Ingresa tu contraseña" />
-          </label>
-
-          <button className="home-cta-primary" type="submit">
-            Entrar
-          </button>
-        </form>
-
-        <div style={{ marginTop: "1rem" }}>
-          <p>¿No tienes una cuenta?</p>
-          <button className="home-cta-secondary" onClick={irRegistro}>
-            Regístrate
-          </button>
-        </div>
-      </section>
+      <p>{mensaje}</p>
     </div>
   );
 }
