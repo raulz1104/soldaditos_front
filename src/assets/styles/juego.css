@@ -1,0 +1,66 @@
+/* Estilos de la página de juego y TableroJuego.jsx */
+
+.game-page {
+  max-width: 1100px;
+  margin: 1.5rem auto 3rem;
+  padding: 0 1.5rem;
+}
+
+.game-layout {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 900px) {
+  .game-layout {
+    grid-template-columns: 2fr 1fr; /* tablero + panel lateral */
+  }
+}
+
+.game-board-card,
+.game-side-card {
+  background-color: var(--color-bg-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  padding: 1rem 1.25rem;
+}
+
+/* ejemplo de casillas del tablero */
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr); /* o dinámico  */
+  gap: 2px;
+}
+
+.board-cell {
+  width: 100%;
+  padding-top: 100%; /* cuadrado */
+  position: relative;
+  background-color: #1a2136;
+}
+
+.board-cell--dark {
+  background-color: #12172a;
+}
+
+.board-cell-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.board-soldier {
+  width: 70%;
+  height: 70%;
+  border-radius: 999px;
+  background-color: var(--color-primary);
+}
+
+.board-weapon {
+  width: 50%;
+  height: 50%;
+  border-radius: 4px;
+  background-color: var(--color-accent);
+}

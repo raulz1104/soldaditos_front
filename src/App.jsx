@@ -1,11 +1,10 @@
-import { Outlet } from "react-router-dom";
-import BarraNavegacion from "./componentes/BarraNavegacion";
 
-export default function App() {
-  return (
-    <>
-      <BarraNavegacion />
-      <Outlet />
-    </>
-  );
+import React from "react";          
+import Home from "./vistas/Inicio";
+
+function App() {
+  console.log("🚀 App.jsx SE ESTÁ EJECUTANDO");
+  return <Home />;
 }
+
+export default App;

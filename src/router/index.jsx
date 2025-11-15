@@ -1,12 +1,13 @@
+import React from "react";
 import { createBrowserRouter } from "react-router-dom";
 import App from "../App";
 import Inicio from "../vistas/Inicio";
 import Instrucciones from "../vistas/Instrucciones";
 import Nosotros from "../vistas/Nosotros";
-import InicioSesion from "../vistas/InicioSesion";
+import InicioSesion from "../vistas/Iniciarsesion";
 import Registro from "../vistas/Registro";
 import Partida from "../vistas/Partida";
-import PanelAdmin from "../vistas/PanelAdmin";
+/*import PanelAdmin from "../vistas/PanelAdmin";*/
 import RutaProtegida from "../componentes/RutaProtegida";
 
 export const router = createBrowserRouter([
@@ -28,7 +29,7 @@ export const router = createBrowserRouter([
           </RutaProtegida>
         ),
       },
-
+/*
       {
         path: "/admin",
         element: (
@@ -37,6 +38,7 @@ export const router = createBrowserRouter([
           </RutaProtegida>
         ),
       },
+*/
     ],
   },
 ]);
