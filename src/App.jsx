@@ -1,11 +1,6 @@
-import { Outlet } from "react-router-dom";
-import BarraNavegacion from "./componentes/BarraNavegacion";
+import React from "react";
+import Rutas from "./enrutador/Rutas";
 
 export default function App() {
-  return (
-    <>
-      <BarraNavegacion />
-      <Outlet />
-    </>
-  );
+  return <Rutas />;
 }
