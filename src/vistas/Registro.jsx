@@ -1,57 +1,86 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { apiPost } from "../servicios/api";
 
 export default function Registro() {
-  const [form, setForm] = useState({
-    nombre: "",
-    email: "",
-    contraseña: "",
-  });
-
+  const [nombre, setNombre] = useState("");
+  const [email, setEmail] = useState("");
+  const [contrasena, setContrasena] = useState("");
   const [mensaje, setMensaje] = useState("");
-
-  const manejarCambio = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
+  const navigate = useNavigate();
 
   const enviar = async (e) => {
     e.preventDefault();
+    setMensaje("");
 
-    const respuesta = await apiPost("/auth/register", form);
+    const res = await apiPost("/usuarios/registro", {
+      nombre,
+      email,
+      contraseña: contrasena,
+    });
 
-    if (respuesta.error) {
-      setMensaje(respuesta.error);
-    } else {
-      setMensaje("Usuario registrado correctamente.");
+    if (res?.error) {
+      setMensaje(res.error);
+      return;
     }
+
+    if (res.token) {
+      localStorage.setItem("token", res.token);
+    }
+
+    if (res.nombre) {
+      localStorage.setItem("username", res.nombre);
+    } else if (res.usuario?.nombre) {
+      localStorage.setItem("username", res.usuario.nombre);
+    }
+
+    navigate("/");
   };
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h1>Registro</h1>
+    <div className="page">
+      <section className="page-section page-section--center">
+        <h1 className="page-title">Registrarse</h1>
+        <p className="page-subtitle">Crea tu cuenta para comenzar a jugar.</p>
 
-      <form onSubmit={enviar}>
-        <input
-          name="nombre"
-          placeholder="Nombre"
-          onChange={manejarCambio}
-        /><br />
-        <input
-          name="email"
-          placeholder="Email"
-          onChange={manejarCambio}
-        /><br />
-        <input
-          type="password"
-          name="contraseña"
-          placeholder="Contraseña"
-          onChange={manejarCambio}
-        /><br />
+        <form className="form" onSubmit={enviar}>
+          <label>
+            Nombre de usuario:
+            <input
+              type="text"
+              placeholder="Tu nombre o alias"
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+            />
+          </label>
 
-        <button type="submit">Registrarse</button>
-      </form>
+          <label>
+            Correo:
+            <input
+              type="email"
+              placeholder="correo@ejemplo.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
 
-      <p>{mensaje}</p>
+          <label>
+            Contraseña:
+            <input
+              type="password"
+              placeholder="Elige una contraseña."
+              value={contrasena}
+              onChange={(e) => setContrasena(e.target.value)}
+            />
+          </label>
+
+          <button className="home-cta-primary" type="submit">
+            Registrarse
+          </button>
+        </form>
+
+        {mensaje && <p style={{ marginTop: "1rem", color: "salmon" }}>{mensaje}</p>}
+      </section>
     </div>
   );
 }

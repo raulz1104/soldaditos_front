@@ -3,11 +3,11 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./contexto/AuthContext";
-import "./assets/styles/base.css";
-import "./assets/styles/layout.css";
-import "./assets/styles/barraNavegacion.css";
-import "./assets/styles/formularios.css";
-import "./assets/styles/juego.css";
+import "./recursos/estilos/base.css";
+import "./recursos/estilos/layout.css";
+import "./recursos/estilos/barraNavegacion.css";
+import "./recursos/estilos/formularios.css";
+import "./recursos/estilos/juego.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

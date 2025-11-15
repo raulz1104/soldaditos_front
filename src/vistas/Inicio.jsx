@@ -4,12 +4,12 @@ import { useNavigate } from "react-router-dom";
 export default function Inicio() {
   const navigate = useNavigate();
 
-  const irAPartida = () => {
+  const requiereLoginYVa = (rutaDestino) => {
     const token = localStorage.getItem("token");
     if (token) {
-      navigate("/partida");
+      navigate(rutaDestino);
     } else {
-      navigate("/login");
+      navigate("/iniciosesion"); // ojo: coincide con tu Rutas.jsx
     }
   };
 
@@ -17,13 +17,22 @@ export default function Inicio() {
     <div className="page home-page">
       <section className="page-section home-hero">
         <h1 className="page-title">Soldaditos</h1>
+
         <strong>¡Diviértete con tus amigos jugando a los Soldaditos!</strong>
+
         <div className="home-hero-actions">
           <button
             className="home-cta-primary"
-            onClick={irAPartida}
+            onClick={() => requiereLoginYVa("/crearpartida")}
           >
-            Ir a la partida
+            Crear partida
+          </button>
+
+          <button
+            className="home-cta-secondary"
+            onClick={() => requiereLoginYVa("/unirse")}
+          >
+            Unirse a partida
           </button>
 
           <button
@@ -39,7 +48,7 @@ export default function Inicio() {
         <h2>¿De qué se trata Soldaditos?</h2>
         <p>
           Soldaditos es un juego multijugador donde deberás enfrentar tus escuadrones de
-          soldados en un tablero tipo ajedrez, donde deberás moverte estratégicamente, recolectando
+          soldados en un tablero tipo ajedrez, moviéndote estratégicamente, recolectando
           armas y eliminando Soldaditos rivales hasta ser el último en pie.
         </p>
         <p>
