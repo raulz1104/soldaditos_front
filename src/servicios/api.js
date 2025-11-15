@@ -1,18 +1,34 @@
-export const API_URL = "https://tubackend.onrender.com";
+const API_URL = "https://soldaditos.onrender.com"; 
 
-export async function apiFetch(endpoint, opciones = {}) {
-  const token = localStorage.getItem("token");
-
+export async function apiPost(ruta, data, token = null) {
   const headers = {
     "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...opciones.headers,
   };
 
-  const res = await fetch(`${API_URL}${endpoint}`, {
-    ...opciones,
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
+  const respuesta = await fetch(API_URL + ruta, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(data),
+  });
+
+  return respuesta.json();
+}
+
+export async function apiGet(ruta, token = null) {
+  const headers = {};
+
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
+  const respuesta = await fetch(API_URL + ruta, {
+    method: "GET",
     headers,
   });
 
-  return res.json();
+  return respuesta.json();
 }
