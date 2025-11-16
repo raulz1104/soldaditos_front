@@ -3,62 +3,65 @@ import { apiPost } from "../servicios/api";
 import { useNavigate } from "react-router-dom";
 
 export default function UnirsePartida() {
-  const [id, setId] = useState("");
-  const [mensaje, setMensaje] = useState("");
+  const [codigo, setCodigo] = useState("");
   const navigate = useNavigate();
 
-  const enviar = async (e) => {
+  const unirse = async (e) => {
     e.preventDefault();
-    setMensaje("");
 
-    const res = await apiPost(`/partidas/unirse/${id}`);
+    const res = await apiPost(`/partidas/${codigo}/unirse`, {});
 
     if (res.error) {
-      setMensaje(res.error);
-    } else {
-      setMensaje("Te uniste a la partida (demo).");
-      navigate(`/lobby/${id}`);
+      alert(res.error);
+      return;
     }
+
+    navigate(`/lobby/${codigo}`);
   };
 
   return (
-    <div className="page">
-      <section className="page-section page-section--center">
-        <h1 className="page-title">Unirse a una partida</h1>
-        <p className="page-subtitle">
-          Ingresa el ID de una partida existente para unirte al lobby.
-        </p>
+    <div
+      style={{
+        maxWidth: "500px",
+        margin: "40px auto",
+        padding: "20px",
+        background: "var(--color-bg-soft)",
+        borderRadius: "var(--radius-lg)",
+        boxShadow: "var(--shadow-soft)",
+      }}
+    >
+      <h1 style={{ textAlign: "center" }}>Unirse a Partida</h1>
 
-        <form
-          className="form"
-          onSubmit={enviar}
-          style={{ maxWidth: "400px", margin: "1.5rem auto 0" }}
+      <form onSubmit={unirse} style={{ marginTop: "20px" }}>
+        <input
+          type="text"
+          placeholder="Ingresa el ID de la partida"
+          value={codigo}
+          onChange={(e) => setCodigo(e.target.value)}
+          style={{
+            width: "100%",
+            padding: "12px",
+            borderRadius: "var(--radius-md)",
+            border: "1px solid #666",
+            marginBottom: "15px",
+          }}
+        />
+
+        <button
+          style={{
+            width: "100%",
+            padding: "12px",
+            background: "var(--color-primary)",
+            border: "none",
+            color: "#fff",
+            fontSize: "1rem",
+            borderRadius: "var(--radius-md)",
+            cursor: "pointer",
+          }}
         >
-          <label style={{ display: "block", textAlign: "left", marginBottom: "1rem" }}>
-            ID de la partida:
-            <input
-              type="text"
-              placeholder="Ej: 1, 2, 3..."
-              value={id}
-              onChange={(e) => setId(e.target.value)}
-              style={{ width: "100%", marginTop: "0.25rem" }}
-            />
-          </label>
-
-          <div
-            className="home-hero-actions"
-            style={{ justifyContent: "center", marginTop: "1.5rem" }}
-          >
-            <button className="home-cta-primary" type="submit">
-              Unirse
-            </button>
-          </div>
-        </form>
-
-        {mensaje && (
-          <p style={{ marginTop: "1rem", fontSize: "0.9rem" }}>{mensaje}</p>
-        )}
-      </section>
+          Unirse
+        </button>
+      </form>
     </div>
   );
 }

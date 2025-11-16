@@ -1,0 +1,44 @@
+.juego-container {
+  display: flex;
+  gap: 2rem;
+  width: 100%;
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+
+.panel-lateral {
+  width: 260px;
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  border: 2px solid #ddd;
+  height: fit-content;
+}
+
+.panel-lateral h2 {
+  margin-bottom: 1rem;
+  font-size: 1.3rem;
+}
+
+.panel-box {
+  background: #f8f8f8;
+  border: 1px solid #ddd;
+  padding: 1rem;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+}
+
+.panel-box h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1.1rem;
+}
+
+
+.tablero-container {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

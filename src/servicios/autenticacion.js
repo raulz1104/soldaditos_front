@@ -1,15 +1,9 @@
-import { apiFetch } from "./api";
+import { apiPost } from "./api";
 
-export function login(datos) {
-  return apiFetch("/auth/login", {
-    method: "POST",
-    body: JSON.stringify(datos),
-  });
+export function login(email, password) {
+  return apiPost("/auth/login", { email, password });
 }
 
-export function registro(datos) {
-  return apiFetch("/auth/register", {
-    method: "POST",
-    body: JSON.stringify(datos),
-  });
+export function register(nombre, email, password, role = "user") {
+  return apiPost("/auth/register", { nombre, email, password, role });
 }

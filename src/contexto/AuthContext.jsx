@@ -1,4 +1,5 @@
-import React, { createContext, useState, useEffect } from "react";
+import React, { createContext, useState } from "react";
+import { login as loginAPI, register as registerAPI } from "../servicios/autenticacion";
 
 export const AuthContext = createContext();
 
@@ -6,32 +7,28 @@ export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
   const [token, setToken] = useState(null);
 
-  useEffect(() => {
-    const t = localStorage.getItem("token");
-    const u = localStorage.getItem("usuario");
+  async function login(email, password) {
+    const data = await loginAPI(email, password);
 
-    if (t && u) {
-      setToken(t);
-      setUsuario(JSON.parse(u));
+    if (data.token) {
+      setUsuario(data.user);
+      setToken(data.token);
     }
-  }, []);
 
-  const login = (userData, tokenData) => {
-    setUsuario(userData);
-    setToken(tokenData);
-    localStorage.setItem("token", tokenData);
-    localStorage.setItem("usuario", JSON.stringify(userData));
-  };
+    return data;
+  }
 
-  const logout = () => {
+  async function register(nombre, email, password, role = "user") {
+    return await registerAPI(nombre, email, password, role);
+  }
+
+  function logout() {
     setUsuario(null);
     setToken(null);
-    localStorage.removeItem("token");
-    localStorage.removeItem("usuario");
-  };
+  }
 
   return (
-    <AuthContext.Provider value={{ usuario, token, login, logout }}>
+    <AuthContext.Provider value={{ usuario, token, login, logout, register }}>
       {children}
     </AuthContext.Provider>
   );

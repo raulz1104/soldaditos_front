@@ -1,21 +1,20 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import { apiPost } from "../servicios/api";
+import { AuthContext } from "../contexto/AuthContext";
 
 export default function IniciarSesion() {
   const [email, setEmail] = useState("");
-  const [contrasena, setContrasena] = useState("");
+  const [password, setPassword] = useState("");
   const [mensaje, setMensaje] = useState("");
+
+  const { login } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const enviar = async (e) => {
     e.preventDefault();
     setMensaje("");
 
-    const res = await apiPost("/usuarios/login", {
-      email,
-      contraseña: contrasena,
-    });
+    const res = await login(email, password);
 
     if (res?.error) {
       setMensaje(res.error);
@@ -23,18 +22,8 @@ export default function IniciarSesion() {
     }
 
     if (res.token) {
-      localStorage.setItem("token", res.token);
+      navigate("/");
     }
-
-    if (res.usuario?.nombre) {
-      localStorage.setItem("username", res.usuario.nombre);
-    } else if (res.nombre) {
-      localStorage.setItem("username", res.nombre);
-    } else if (res.usuario?.email) {
-      localStorage.setItem("username", res.usuario.email);
-    }
-
-    navigate("/");
   };
 
   const irRegistro = () => navigate("/registro");
@@ -43,9 +32,7 @@ export default function IniciarSesion() {
     <div className="page">
       <section className="page-section page-section--center">
         <h1 className="page-title">Iniciar sesión</h1>
-        <p className="page-subtitle">
-          Ingresa tus credenciales para continuar.
-        </p>
+        <p className="page-subtitle">Ingresa tus credenciales para continuar.</p>
 
         <form className="form" onSubmit={enviar}>
           <label>
@@ -63,8 +50,8 @@ export default function IniciarSesion() {
             <input
               type="password"
               placeholder="Ingresa tu contraseña."
-              value={contrasena}
-              onChange={(e) => setContrasena(e.target.value)}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
             />
           </label>
 

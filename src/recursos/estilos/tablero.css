@@ -1,0 +1,35 @@
+.tablero {
+  display: grid;
+
+  /* 🔥 TAMAÑO FIJO (ajústalo como quieras) */
+  width: 500px;
+  height: 500px;
+
+  border: 3px solid #222;
+  background: #fff;
+
+  /* Evita que se deforme */
+  box-sizing: border-box;
+}
+
+.celda {
+  border: 1px solid #ccc;
+  background: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  aspect-ratio: 1 / 1;
+}
+
+.celda:hover {
+  background: #eaf3ff;
+}
+
+.celda img {
+  width: 70%;
+  height: 70%;
+  object-fit: contain;
+  pointer-events: none;
+}

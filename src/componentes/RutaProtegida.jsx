@@ -1,8 +1,13 @@
-// src/componentes/RutaProtegida.jsx
-import React from "react";
+import React, { useContext } from "react";
+import { Navigate } from "react-router-dom";
+import { AuthContext } from "../contexto/AuthContext";
 
-// Versión mínima para que la app funcione.
-// Tu compañero luego puede reemplazar esto con la lógica real de autenticación.
-export default function RutaProtegida({ children }) {
-  return <>{children}</>;
+export default function ProtectedRoute({ children }) {
+  const { usuario } = useContext(AuthContext);
+
+  if (!usuario) {
+    return <Navigate to="/iniciosesion" replace />;
+  }
+
+  return children;
 }

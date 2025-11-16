@@ -5,7 +5,7 @@ import { apiPost } from "../servicios/api";
 export default function Registro() {
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
-  const [contrasena, setContrasena] = useState("");
+  const [password, setPassword] = useState("");
   const [mensaje, setMensaje] = useState("");
   const navigate = useNavigate();
 
@@ -13,10 +13,10 @@ export default function Registro() {
     e.preventDefault();
     setMensaje("");
 
-    const res = await apiPost("/usuarios/registro", {
+    const res = await apiPost("/auth/register", {
       nombre,
       email,
-      contraseña: contrasena,
+      password,
     });
 
     if (res?.error) {
@@ -28,10 +28,10 @@ export default function Registro() {
       localStorage.setItem("token", res.token);
     }
 
-    if (res.nombre) {
+    if (res.user?.nombre) {
+      localStorage.setItem("username", res.user.nombre);
+    } else if (res.nombre) {
       localStorage.setItem("username", res.nombre);
-    } else if (res.usuario?.nombre) {
-      localStorage.setItem("username", res.usuario.nombre);
     }
 
     navigate("/");
@@ -69,8 +69,8 @@ export default function Registro() {
             <input
               type="password"
               placeholder="Elige una contraseña."
-              value={contrasena}
-              onChange={(e) => setContrasena(e.target.value)}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
             />
           </label>
 
@@ -79,7 +79,9 @@ export default function Registro() {
           </button>
         </form>
 
-        {mensaje && <p style={{ marginTop: "1rem", color: "salmon" }}>{mensaje}</p>}
+        {mensaje && (
+          <p style={{ marginTop: "1rem", color: "salmon" }}>{mensaje}</p>
+        )}
       </section>
     </div>
   );

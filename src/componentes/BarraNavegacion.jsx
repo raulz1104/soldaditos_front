@@ -10,7 +10,6 @@ export default function Navbar() {
       <Link to="/">Inicio</Link> |{" "}
       <Link to="/instrucciones">Instrucciones</Link> |{" "}
       <Link to="/nosotros">Nosotros</Link> |{" "}
-      
 
       {!usuario ? (
         <>
@@ -21,14 +20,20 @@ export default function Navbar() {
         <>
           <span style={{ marginLeft: "10px" }}>
             Hola, {usuario.nombre}
-          </span>{" "}
+          </span>
+
           <button
             onClick={logout}
             style={{
               position: "fixed",
-              left: "10px",
+              right: "10px",
               top: "10px",
-              zIndex: 1000
+              zIndex: 1000,
+              padding: "6px 12px",
+              borderRadius: "6px",
+              border: "1px solid #ccc",
+              background: "white",
+              cursor: "pointer"
             }}
           >
             Cerrar Sesión

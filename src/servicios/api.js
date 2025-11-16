@@ -1,34 +1,28 @@
-const API_URL = "https://soldaditos.onrender.com"; 
+const API_URL = "https://soldaditos.onrender.com";
 
-export async function apiPost(ruta, data, token = null) {
-  const headers = {
-    "Content-Type": "application/json",
-  };
+export async function apiPost(url, data = {}) {
+  const token = localStorage.getItem("token");
 
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
-
-  const respuesta = await fetch(API_URL + ruta, {
+  const res = await fetch(API_URL + url, {
     method: "POST",
-    headers,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    },
     body: JSON.stringify(data),
   });
 
-  return respuesta.json();
+  return await res.json();
 }
 
-export async function apiGet(ruta, token = null) {
-  const headers = {};
+export async function apiGet(url) {
+  const token = localStorage.getItem("token");
 
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
-
-  const respuesta = await fetch(API_URL + ruta, {
-    method: "GET",
-    headers,
+  const res = await fetch(API_URL + url, {
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    },
   });
 
-  return respuesta.json();
+  return await res.json();
 }
