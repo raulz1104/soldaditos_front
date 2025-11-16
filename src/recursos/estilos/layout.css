@@ -1,0 +1,124 @@
+.page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.page-section {
+  background-color: var(--color-bg-soft); 
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  padding: 1.75rem 1.5rem;
+  margin-bottom: 3rem;
+  color: #000000;
+}
+
+.page-section--center {
+  text-align: center;
+}
+
+.page-title {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  color: #000000;
+}
+
+.page-subtitle {
+  font-size: 1rem;
+  color: var(--color-muted);
+  margin-bottom: 1.25rem;
+}
+
+.page-grid {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .page-grid--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .page-grid--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+body {
+  background-color: var(--color-bg); 
+}
+
+/* Home */
+
+.home-hero {
+  text-align: center;
+}
+
+.home-hero-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.home-cta-primary,
+.home-cta-secondary {
+  border-radius: var(--radius-md);
+  padding: 0.6rem 1.2rem;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.home-cta-primary {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.home-cta-secondary {
+  background-color: transparent;
+  color: #000000;
+  border: 1px solid #000000;
+}
+
+.home-feature-card {
+  background-color: #63c844; 
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  color: #000000;
+}
+
+.about-card {
+  background-color: #8cc63f;
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  color: #000000;
+}
+
+.about-role {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  margin-bottom: 0.5rem;
+}
+
+.about-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    var(--color-primary),
+    var(--color-accent)
+  );
+  margin-bottom: 0.75rem;
+}
+
+.instructions-page code {
+  display: inline-block;
+  background-color: rgba(0, 0, 0, 0.08);
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  margin: 0.1rem 0;
+}
