@@ -10,7 +10,7 @@ import UnirsePartida from "../vistas/UnirsePartida";
 import LobbyPartida from "../vistas/LobbyPartida";
 import Instrucciones from "../vistas/Instrucciones";
 import Nosotros from "../vistas/Nosotros";
-import PruebaTablero from "../vistas/PruebaTablero";
+
 import TableroPartida from "../vistas/TableroPartida";
 
 import RutaProtegida from "../componentes/RutaProtegida";
@@ -20,7 +20,6 @@ export default function Rutas() {
     <Routes>
 
       <Route path="/" element={<Inicio />} />
-      <Route path="/prueba-tablero" element={<PruebaTablero />} />
 
       <Route path="/iniciosesion" element={<IniciarSesion />} />
       <Route path="/registro" element={<Registro />} />
