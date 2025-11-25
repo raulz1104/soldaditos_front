@@ -1,4 +1,4 @@
-const API_URL = "https://soldaditos.onrender.com";
+const API_URL = import.meta.env.VITE_API_URL;
 
 export async function apiPost(url, data = {}) {
   const token = localStorage.getItem("token");
