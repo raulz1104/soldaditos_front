@@ -16,7 +16,7 @@ export default function Registro() {
     const res = await apiPost("/auth/register", {
       nombre,
       email,
-      password,
+      contraseña: password,
     });
 
     if (res?.error) {
@@ -28,8 +28,8 @@ export default function Registro() {
       localStorage.setItem("token", res.token);
     }
 
-    if (res.user?.nombre) {
-      localStorage.setItem("username", res.user.nombre);
+    if (res.usuario?.nombre) {
+      localStorage.setItem("username", res.usuario.nombre);
     } else if (res.nombre) {
       localStorage.setItem("username", res.nombre);
     }
