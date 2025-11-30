@@ -1,60 +1,138 @@
+/* ================================
+   PALETA MILITAR
+================================ */
+:root {
+  --verde-oscuro: #282b15;
+  --verde-militar: #4b5320;
+  --verde-oliva: #7f8650;
+  --verde-claro: #b7bd84;
+
+  --texto-claro: #ffffff;
+}
+
+/* ================================
+   NAVBAR CONTENEDOR
+================================ */
 .navbar {
   width: 100%;
-  padding: 0.75rem 1.5rem;
+  background: linear-gradient(90deg, var(--verde-oscuro), var(--verde-militar));
+  padding: 0.7rem 0;
+  display: flex;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+}
+
+.navbar-inner {
+  width: 95%;
+  max-width: 1400px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-
-  background-color: #f0e5c0; 
-  color: #000000;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
-.navbar-left,
-.navbar-right {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
+/* ================================
+   LOGO SIN ANIMACIÓN (SOLDADITOS)
+================================ */
 .navbar-logo {
-  background: none;
-  border: none;
-  color: #000000;
-  font-weight: 700;
-  font-size: 1.1rem;
-  cursor: pointer;
+  padding: 0.55rem 1.3rem;
+  border-radius: 1.2rem;
+
+  background: var(--verde-oscuro);
+  color: var(--texto-claro);
+  font-weight: 800;
+  font-size: 1rem;
+
+  border: 2px solid var(--verde-oliva);
+  box-shadow: 0 0 6px rgba(0,0,0,0.5);
+
+  cursor: default;
+  user-select: none;
 }
 
-.navbar-link {
-  background: none;
-  border: none;
-  color: #000000;
-  cursor: pointer;
-  font-size: 0.95rem;
-  font-weight: 500;
+.navbar-logo:hover {
+  /* Sin efectos */
+  transform: none;
 }
 
-.navbar-link:hover {
-  color: #000000;
-  text-decoration: underline;
-}
-
-.navbar-username {
-  font-size: 0.95rem;
-  color: #000000;
-}
-
+/* ================================
+   BOTONES (links, CTA, cerrar sesión)
+   — Efecto Militar Suave y Legible —
+================================ */
+.navbar-link,
+.navbar-link-small,
+.navbar-cta,
 .navbar-button {
-  border-radius: 999px;
-  padding: 0.4rem 0.9rem;
-  border: 1px solid #000000;
-  background-color: transparent;
-  color: #000000;
+  position: relative;
+  overflow: hidden;
+  padding: 0.5rem 1.15rem;
+  border-radius: 1.3rem;
+
+  background: var(--verde-oscuro);
+  color: var(--texto-claro);
+  border: 1px solid var(--verde-oliva);
+
+  font-weight: 500;
   cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.15s ease-out;
+
+  z-index: 1;
+}
+
+/* Levantar un poco */
+.navbar-link:hover,
+.navbar-link-small:hover,
+.navbar-cta:hover,
+.navbar-button:hover {
+  transform: translateY(-2px);
+}
+
+/* ================================
+   EFECTO DE LUZ (SUAVE Y LEGIBLE)
+================================ */
+.navbar-link::before,
+.navbar-link-small::before,
+.navbar-cta::before,
+.navbar-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    rgba(127, 134, 80, 0.35),
+    rgba(183, 189, 132, 0.35)
+  );
+
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: 0.45s;
+  z-index: 0;
+}
+
+/* Activación del hover */
+.navbar-link:hover::before,
+.navbar-link-small:hover::before,
+.navbar-cta:hover::before,
+.navbar-button:hover::before {
+  transform: scaleX(1);
+}
+
+/* ================================
+   OTROS
+================================ */
+.navbar-link,
+.navbar-cta {
+  margin: 0 0.35rem;
+}
+
+.navbar-link-small {
   font-size: 0.9rem;
 }
 
-.navbar-button:hover {
-  background-color: rgba(0, 0, 0, 0.06);
+.navbar-username {
+  margin-right: 0.7rem;
+  font-weight: 600;
+  color: var(--texto-claro);
 }

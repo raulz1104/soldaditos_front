@@ -1,0 +1,249 @@
+/* ============================
+   Página de Inicio - Soldaditos
+   ============================ */
+
+:root {
+  --verde-oscuro: #282b15;
+  --verde-militar: #4b5320;
+  --verde-oliva: #7f8650;
+  --verde-claro: #b7bd84;
+  --texto-claro: #ffffff;
+}
+
+/* Contenedor general de la home */
+.home-page {
+  display: flex;
+  flex-direction: column;
+  /* antes 2.3rem, ahora más juntito */
+  gap: 1.6rem;
+  /* tipografía uniforme para toda la página */
+  font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+}
+
+/* ================= HERO ================= */
+
+.home-page .home-hero {
+  background: radial-gradient(
+      circle at top left,
+      rgba(183, 189, 132, 0.2),
+      rgba(40, 43, 21, 0.95)
+    );
+  color: var(--texto-claro);
+  border-radius: 18px;
+  padding: 2.2rem 2.6rem 2.4rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+
+  opacity: 0;
+  transform: translateY(18px);
+  animation: homeFadeIn 0.6s ease forwards;
+}
+
+.home-page .home-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  pointer-events: none;
+}
+
+/* Título principal SOLDADITOS */
+.home-page .page-title {
+  font-size: 2.3rem;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;  /* MAYÚSCULAS */
+  font-weight: 700;           /* NEGRILLA */
+  text-align: center;         /* CENTRADO */
+  letter-spacing: 0.06em;
+}
+
+.home-page .home-hero-subtitle {
+  display: block;
+  font-weight: 500;
+  font-size: 0.95rem;
+  margin-bottom: 1.6rem;
+}
+
+/* Botones del hero (usan .btn-militar-neo en el JSX) */
+.home-page .home-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+/* Estas solo “resetean” el botón;
+   el estilo real viene de .btn-militar-neo */
+.home-page .home-cta-primary,
+.home-page .home-cta-secondary {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+/* ================= SECCIÓN DE CARACTERÍSTICAS ================= */
+
+/* ↓↓↓ menos espacio y cards más juntos ↓↓↓ */
+.home-page .page-section.page-section--center {
+  margin-top: 0.6rem;
+}
+
+.home-page .page-grid--three {
+  margin-top: 0.4rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem; /* antes ~1.1rem */
+}
+
+@media (max-width: 900px) {
+  .home-page .page-grid--three {
+    grid-template-columns: 1fr;
+  }
+}
+
+.home-page .home-feature-card {
+  background: radial-gradient(
+      circle at top left,
+      rgba(183, 189, 132, 0.35),
+      rgba(40, 43, 21, 0.98)
+    );
+  border-radius: 14px;
+  padding: 1.1rem 1.2rem 1.25rem;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+  color: var(--texto-claro);
+  position: relative;
+  overflow: hidden;
+  /* 🔽 ahora centrado, no a la izquierda */
+  text-align: center;
+
+  opacity: 0;
+  transform: translateY(18px) scale(0.98);
+  animation: featureFadeUp 0.55s ease forwards;
+}
+
+/* Por si acaso, forzamos también h3 y p de los cards a centrado */
+.home-page .home-feature-card h3,
+.home-page .home-feature-card p {
+  text-align: center;
+}
+
+.home-page .home-feature-card:nth-child(1) {
+  animation-delay: 0.08s;
+}
+.home-page .home-feature-card:nth-child(2) {
+  animation-delay: 0.14s;
+}
+.home-page .home-feature-card:nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+.home-page .home-feature-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at top left,
+    rgba(255, 255, 255, 0.18),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.home-page .home-feature-card:hover::before {
+  opacity: 1;
+}
+
+.home-page .home-feature-card:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+}
+
+.home-page .home-feature-card h3 {
+  font-size: 1.05rem;
+  margin-bottom: 0.4rem;
+}
+
+.home-page .home-feature-card p {
+  font-size: 0.9rem;
+}
+
+/* ================= BOTONES MILITARES (botonesMilitares.css) ================= */
+
+.home-page .btn-militar-neo {
+  min-width: 140px;
+  height: 42px;
+  padding: 10px 24px;
+  border-radius: 9px;
+  border: none;
+  font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--texto-claro);
+  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+
+  background: transparent;
+  box-shadow:
+    inset 2px 2px 2px rgba(255, 255, 255, 0.25),
+    7px 7px 20px rgba(0, 0, 0, 0.25),
+    4px 4px 5px rgba(0, 0, 0, 0.2);
+  transition: transform 0.25s ease, box-shadow 0.25s ease,
+    background 0.25s ease, filter 0.25s ease;
+  outline: none;
+}
+
+/* Variante principal (crear partida) */
+.home-page .btn-militar-neo.home-cta-primary {
+  background: linear-gradient(
+    135deg,
+    var(--verde-militar) 0%,
+    var(--verde-oscuro) 100%
+  );
+}
+
+/* Variante secundaria (unirse / ver instrucciones / sobre nosotros) */
+.home-page .btn-militar-neo.home-cta-secondary {
+  background: linear-gradient(
+    135deg,
+    var(--verde-oliva) 0%,
+    var(--verde-militar) 100%
+  );
+}
+
+/* Hover general */
+.home-page .btn-militar-neo:hover {
+  box-shadow:
+    4px 4px 6px rgba(255, 255, 255, 0.25),
+    -4px -4px 6px rgba(116, 125, 136, 0.4),
+    inset -4px -4px 6px rgba(255, 255, 255, 0.15),
+    inset 4px 4px 6px rgba(0, 0, 0, 0.5);
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+
+/* ================= Animaciones ================= */
+
+@keyframes homeFadeIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes featureFadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

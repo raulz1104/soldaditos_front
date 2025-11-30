@@ -1,0 +1,163 @@
+/* ============================
+   Página "Instrucciones"
+   ============================ */
+
+:root {
+  --verde-oscuro: #282b15;
+  --verde-militar: #4b5320;
+  --verde-oliva: #7f8650;
+  --verde-claro: #b7bd84;
+  --texto-claro: #ffffff;
+}
+
+.instrucciones-page {
+  max-width: 1200px;
+  margin: 2.5rem auto 3.5rem;
+  padding: 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+/* Panel principal que contiene todo */
+.instrucciones-panel {
+  background: radial-gradient(circle at top left,
+      rgba(183, 189, 132, 0.18),
+      rgba(40, 43, 21, 0.96)
+    );
+  border-radius: 18px;
+  padding: 2rem 2.5rem 2.4rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  color: var(--texto-claro);
+  position: relative;
+  overflow: hidden;
+}
+
+.instrucciones-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+/* Título grande + bajada */
+.instrucciones-title {
+  font-size: 2rem;
+  margin-bottom: 0.3rem;
+}
+
+.instrucciones-subtitle {
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 1.6rem;
+}
+
+/* GRID de secciones */
+.instrucciones-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem;
+}
+
+@media (max-width: 900px) {
+  .instrucciones-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Card de cada sección */
+.instr-card {
+  background: linear-gradient(135deg, var(--verde-oliva), var(--verde-militar));
+  border-radius: 16px;
+  padding: 1.2rem 1.3rem 1.4rem;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  position: relative;
+  overflow: hidden;
+
+  opacity: 0;
+  transform: translateY(20px) scale(0.98);
+  animation: instrFadeUp 0.55s ease forwards;
+}
+
+/* entradas escalonadas */
+.instr-card:nth-child(1) { animation-delay: 0.05s; }
+.instr-card:nth-child(2) { animation-delay: 0.12s; }
+.instr-card:nth-child(3) { animation-delay: 0.19s; }
+.instr-card:nth-child(4) { animation-delay: 0.26s; }
+.instr-card:nth-child(5) { animation-delay: 0.33s; }
+
+/* brillo al pasar */
+.instr-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at top left,
+      rgba(255, 255, 255, 0.18),
+      transparent 55%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.instr-card:hover::before {
+  opacity: 1;
+}
+
+.instr-card:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+}
+
+/* Encabezado dentro de la card */
+.instr-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+/* Icono redondo tipo ficha */
+.instr-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 20%, #b7bd84, #282b15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  flex-shrink: 0;
+}
+
+.instr-card-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+/* Texto / listas */
+.instr-card-body p {
+  font-size: 0.95rem;
+  margin: 0 0 0.6rem;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.instr-card-body ul {
+  margin: 0.1rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.instr-card-body li {
+  font-size: 0.9rem;
+  margin-bottom: 0.25rem;
+}
+
+/* Animación */
+@keyframes instrFadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

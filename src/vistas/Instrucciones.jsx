@@ -1,42 +1,119 @@
 import React from "react";
+import "../recursos/estilos/instrucciones.css";
+
 export default function Instrucciones() {
   return (
-    <div style={{ padding: "20px" }}>
-      <h1>Instrucciones del Juego</h1>
+    <main className="instrucciones-page">
+      <section className="instrucciones-panel">
+        <h1 className="instrucciones-title">Instrucciones del Juego</h1>
+        <p className="instrucciones-subtitle">
+          Aprende rápidamente cómo se juega <strong>Soldaditos</strong>:
+          un combate táctico por turnos donde cada casilla y cada arma
+          pueden definir la partida.
+        </p>
 
-      <h2>Objetivo</h2>
-      <p>
-        Ser el último equipo con al menos un soldado con vida. 
-        Cada equipo inicia con 5 soldados, cada uno con 100 puntos de vida.
-      </p>
+        <div className="instrucciones-grid">
+          {/* Objetivo */}
+          <article className="instr-card">
+            <div className="instr-card-header">
+              <div className="instr-icon">OBJ</div>
+              <h2 className="instr-card-title">Objetivo</h2>
+            </div>
+            <div className="instr-card-body">
+              <p>
+                Ser el último equipo con al menos un soldado con vida.
+                Cada equipo inicia con <strong>5 soldados</strong>,
+                cada uno con <strong>100 puntos de vida</strong>.
+              </p>
+            </div>
+          </article>
 
-      <h2>Turnos</h2>
-      <ul>
-        <li>El juego es por turnos, cada jugador controla 1 soldado por turno.</li>
-        <li>Límite de tiempo por turno: 60 segundos.</li>
-        <li>Puedes mover, atacar o usar un objeto.</li>
-      </ul>
+          {/* Turnos */}
+          <article className="instr-card">
+            <div className="instr-card-header">
+              <div className="instr-icon">⏱</div>
+              <h2 className="instr-card-title">Turnos</h2>
+            </div>
+            <div className="instr-card-body">
+              <ul>
+                <li>
+                  El juego es por turnos: cada jugador controla{" "}
+                  <strong>1 soldado</strong> por turno.
+                </li>
+                <li>
+                  Límite de tiempo por turno:{" "}
+                  <strong>60 segundos</strong>.
+                </li>
+                <li>
+                  En tu turno puedes <strong>mover</strong>,{" "}
+                  <strong>atacar</strong> o <strong>usar un objeto</strong>.
+                </li>
+              </ul>
+            </div>
+          </article>
 
-      <h2>El Tablero</h2>
-      <ul>
-        <li>Muros bloquean movimiento y disparos.</li>
-        <li>Arbustos ocultan soldados.</li>
-        <li>Objetos aparecen aleatoriamente.</li>
-      </ul>
+          {/* Tablero */}
+          <article className="instr-card">
+            <div className="instr-card-header">
+              <div className="instr-icon">🎲</div>
+              <h2 className="instr-card-title">El Tablero</h2>
+            </div>
+            <div className="instr-card-body">
+              <ul>
+                <li>
+                  <strong>Muros</strong> bloquean movimiento y disparos.
+                </li>
+                <li>
+                  <strong>Arbustos</strong> permiten ocultar soldados.
+                </li>
+                <li>
+                  <strong>Objetos</strong> aparecen en casillas
+                  específicas del mapa.
+                </li>
+              </ul>
+            </div>
+          </article>
 
-      <h2>Armas iniciales</h2>
-      <ul>
-        <li>Pistola: daño 20, alcance 3</li>
-        <li>Bazooka: daño 40 + explosión</li>
-        <li>Granada: daño 35 en 3x3</li>
-        <li>Golpe cuerpo a cuerpo: daño 15</li>
-      </ul>
+          {/* Armas iniciales */}
+          <article className="instr-card">
+            <div className="instr-card-header">
+              <div className="instr-icon">⚔️</div>
+              <h2 className="instr-card-title">Armas iniciales</h2>
+            </div>
+            <div className="instr-card-body">
+              <ul>
+                <li>
+                  <strong>Pistola:</strong> daño 20, alcance 3.
+                </li>
+                <li>
+                  <strong>Bazooka:</strong> daño 40 + explosión.
+                </li>
+                <li>
+                  <strong>Granada:</strong> daño 35 en área 3x3.
+                </li>
+                <li>
+                  <strong>Golpe cuerpo a cuerpo:</strong> daño 15.
+                </li>
+              </ul>
+            </div>
+          </article>
 
-      <h2>Victoria</h2>
-      <p>
-        Gana el equipo que elimine a todos los demás. 
-        Si todos mueren simultáneamente → empate.
-      </p>
-    </div>
+          {/* Victoria */}
+          <article className="instr-card">
+            <div className="instr-card-header">
+              <div className="instr-icon">🏅</div>
+              <h2 className="instr-card-title">Victoria</h2>
+            </div>
+            <div className="instr-card-body">
+              <p>
+                Gana el equipo que elimine a todos los demás. Si todos los
+                soldados mueren simultáneamente, la partida termina
+                en <strong>empate</strong>.
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
   );
 }

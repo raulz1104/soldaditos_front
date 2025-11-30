@@ -1,19 +1,33 @@
 :root {
-  --color-bg: #d7c9a3;       
-  --color-bg-soft: #e1aa51;   
-  --color-primary: #c03636;   
-  --color-accent: #ffce3a;    
-  --color-text: #000000;     
-  --color-muted: #444444;     
+  /* 🎨 PALETA MILITAR DEL JUEGO */
+  --c-black: #000000;
+  --c-dark-green: #282b15;
+  --c-military: #4b5320;
+  --c-soft-green: #7f8650;
+  --c-light-green: #b7bd84;
+
+  /* Variables principales reutilizando los nombres antiguos */
+  --color-bg: var(--c-light-green);        /* fondo general */
+  --color-bg-soft: var(--c-soft-green);    /* secciones / paneles */
+  --color-primary: var(--c-military);      /* botones principales / acentos */
+  --color-accent: var(--c-soft-green);     /* detalles secundarios */
+  --color-text: var(--c-black);            /* texto principal */
+  --color-muted: #444444;                  /* texto secundario */
+
+  /* Variables extra útiles para navbar y tarjetas */
+  --color-navbar: var(--c-dark-green);
+  --color-card-bg: var(--c-soft-green);
+  --color-card-border: var(--c-military);
 
   --radius-lg: 16px;
   --radius-md: 10px;
-  --shadow-soft: 0 8px 20px rgba(0, 0, 0, 0.15);
+  --shadow-soft: 0 8px 20px rgba(0, 0, 0, 0.25);
 
   --font-main: "Poppins", system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
 }
 
+/* Reset y base tipográfica */
 *,
 *::before,
 *::after {
@@ -25,8 +39,8 @@ body {
   margin: 0;
   padding: 0;
   font-family: var(--font-main);
-  background-color: var(--color-bg); 
-  color: var(--color-text);          
+  background-color: var(--color-bg);
+  color: var(--color-text);
 }
 
 #root {
@@ -34,12 +48,12 @@ body {
 }
 
 a {
-  color: #000000;
+  color: var(--color-text);
   text-decoration: none;
 }
 
 a:hover {
-  color: #000000;
+  color: var(--color-text);
   text-decoration: underline;
 }
 
@@ -48,7 +62,7 @@ h2,
 h3 {
   font-weight: 600;
   margin: 0 0 0.5rem;
-  color: #000000;
+  color: var(--color-text);
 }
 
 p {

@@ -1,0 +1,60 @@
+/* ==========================================
+   BOTÓN MILITAR - NEOMÓRFICO ANIMADO
+   ========================================== */
+
+.btn-militar-neo {
+  width: 150px;
+  height: 42px;
+  border-radius: 8px;
+  padding: 10px 25px;
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+
+  color: #ffffff;
+  background: linear-gradient(0deg, #4b5320 0%, #556b2f 100%); /* por defecto = PRIMARIO */
+  border: none;
+
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  display: inline-flex;          /* mejor centrado del texto */
+  align-items: center;
+  justify-content: center;
+
+  box-shadow:
+    inset 2px 2px 2px rgba(255, 255, 255, 0.25),
+    5px 5px 12px rgba(0, 0, 0, 0.35),
+    3px 3px 5px rgba(0, 0, 0, 0.25);
+}
+
+.btn-militar-neo:hover {
+  transform: translateY(-3px);
+
+  box-shadow:
+    4px 4px 8px rgba(255, 255, 255, 0.35),
+    -4px -4px 6px rgba(116, 125, 136, 0.4),
+    inset -3px -3px 6px rgba(255, 255, 255, 0.15),
+    inset 4px 4px 6px rgba(0, 0, 0, 0.4);
+}
+
+.btn-militar-neo:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow:
+    inset 4px 4px 8px rgba(0, 0, 0, 0.45),
+    inset -4px -4px 8px rgba(255, 255, 255, 0.2);
+}
+
+/* ==========================
+   VARIANTES DE COLOR
+   ========================== */
+
+/* Variante explícita PRIMARIA (por si quieres marcarla en JSX) */
+.btn-militar-neo--primary {
+  background: linear-gradient(0deg, #4b5320 0%, #556b2f 100%);
+}
+
+/* Variante SECUNDARIA (p. ej. "Registrarse", "Ver instrucciones") */
+.btn-militar-neo--secondary {
+  background: linear-gradient(0deg, #7f8650 0%, #4b5320 100%);
+}

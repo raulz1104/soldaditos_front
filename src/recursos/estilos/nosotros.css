@@ -1,0 +1,224 @@
+/* ============================
+   Página "Nosotros"
+   Paleta militar
+   ============================ */
+
+:root {
+  --verde-oscuro: #282b15;
+  --verde-militar: #4b5320;
+  --verde-oliva: #7f8650;
+  --verde-claro: #b7bd84;
+
+  --texto-claro: #ffffff;
+}
+
+/* Contenedor principal de la página */
+.nosotros-page {
+  max-width: 1200px;
+  margin: 2.5rem auto 3.5rem;
+  padding: 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+/* Card genérica grande (se parece a las otras secciones) */
+.nosotros-panel {
+  background: radial-gradient(circle at top left,
+      rgba(183, 189, 132, 0.18),
+      rgba(40, 43, 21, 0.95)
+    );
+  border-radius: 18px;
+  padding: 2rem 2.5rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  color: var(--texto-claro);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Línea de brillo suave en el borde superior */
+.nosotros-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* Títulos principales */
+.nosotros-title {
+  font-size: 2rem;
+  margin-bottom: 0.3rem;
+}
+
+.nosotros-subtitle {
+  font-size: 0.98rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ============================
+   GRID DE PERSONAS
+   ============================ */
+
+.nosotros-equipo-header {
+  margin-bottom: 1.5rem;
+}
+
+.nosotros-equipo-header h2 {
+  font-size: 1.4rem;
+  margin-bottom: 0.3rem;
+}
+
+.nosotros-equipo-header p {
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.nosotros-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+
+@media (max-width: 960px) {
+  .nosotros-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .nosotros-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================
+   CARD DE INTEGRANTE
+   ============================ */
+
+.nosotros-card {
+  background: linear-gradient(135deg, var(--verde-oliva), var(--verde-militar));
+  border-radius: 16px;
+  padding: 1.2rem 1.2rem 1.3rem;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+
+  /* Animación de entrada */
+  opacity: 0;
+  transform: translateY(20px) scale(0.98);
+  animation: cardFadeUp 0.6s ease forwards;
+}
+
+/* Delay escalonado para que entren uno tras otro */
+.nosotros-card:nth-child(1) {
+  animation-delay: 0.05s;
+}
+.nosotros-card:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.nosotros-card:nth-child(3) {
+  animation-delay: 0.25s;
+}
+
+/* Brillo suave al pasar el mouse */
+.nosotros-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at top left,
+      rgba(255, 255, 255, 0.18),
+      transparent 55%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.nosotros-card:hover::before {
+  opacity: 1;
+}
+
+.nosotros-card:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+}
+
+/* Avatar circular con iniciales */
+.nosotros-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 20%, #b7bd84, #282b15);
+  border: 3px solid rgba(255, 255, 255, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--texto-claro);
+  font-size: 1.4rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.35);
+}
+
+/* info textual */
+.nosotros-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.nosotros-card-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.nosotros-card-role {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.nosotros-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  margin-top: 0.3rem;
+  padding: 0.18rem 0.55rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+
+  border-radius: 999px;
+  background: rgba(40, 43, 21, 0.86);
+  color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(183, 189, 132, 0.7);
+}
+
+/* ============================
+   SECCIÓN SOBRE EL PROYECTO
+   ============================ */
+
+.nosotros-proyecto-title {
+  font-size: 1.4rem;
+  margin-bottom: 0.7rem;
+}
+
+.nosotros-proyecto-text {
+  font-size: 0.98rem;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.7;
+}
+
+/* ============================
+   Animación
+   ============================ */
+@keyframes cardFadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

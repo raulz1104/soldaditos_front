@@ -1,6 +1,9 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 
+// 👇 nuevo import para estilos específicos de la página de inicio
+import "../recursos/estilos/inicio.css";
+
 export default function Inicio() {
   const navigate = useNavigate();
 
@@ -9,54 +12,63 @@ export default function Inicio() {
     if (token) {
       navigate(rutaDestino);
     } else {
-      navigate("/iniciosesion"); // ojo: coincide con tu Rutas.jsx
+      navigate("/iniciosesion"); // debe coincidir con tu Rutas.jsx
     }
   };
 
   return (
     <div className="page home-page">
+      {/* ================= HERO ================= */}
       <section className="page-section home-hero">
         <h1 className="page-title">Soldaditos</h1>
 
-        <strong>¡Diviértete con tus amigos jugando a los Soldaditos!</strong>
+        <strong className="home-hero-subtitle">
+          ¡Diviértete con tus amigos jugando a los Soldaditos!
+        </strong>
 
         <div className="home-hero-actions">
           <button
-            className="home-cta-primary"
+            className="btn-militar-neo home-cta-primary"
             onClick={() => requiereLoginYVa("/crearpartida")}
+            type="button"
           >
-            Crear partida
+            <span className="button-content">Crear partida</span>
           </button>
 
           <button
-            className="home-cta-secondary"
+            className="btn-militar-neo home-cta-secondary"
             onClick={() => requiereLoginYVa("/unirse")}
+            type="button"
           >
-            Unirse a partida
+            <span className="button-content">Unirse a partida</span>
           </button>
 
           <button
-            className="home-cta-secondary"
+            className="btn-militar-neo home-cta-secondary"
             onClick={() => navigate("/instrucciones")}
+            type="button"
           >
-            Ver instrucciones
+            <span className="button-content">Ver instrucciones</span>
           </button>
         </div>
       </section>
 
+      {/* ============== ¿DE QUÉ SE TRATA? ============== */}
       <section className="page-section page-section--center">
         <h2>¿De qué se trata Soldaditos?</h2>
         <p>
-          Soldaditos es un juego multijugador donde deberás enfrentar tus escuadrones de
-          soldados en un tablero tipo ajedrez, moviéndote estratégicamente, recolectando
-          armas y eliminando Soldaditos rivales hasta ser el último en pie.
+          Soldaditos es un juego multijugador donde deberás enfrentar tus
+          escuadrones de soldados en un tablero tipo ajedrez, moviéndote
+          estratégicamente, recolectando armas y eliminando Soldaditos rivales
+          hasta ser el último en pie.
         </p>
         <p>
-          Deberás eliminar escuadrones de Soldaditos, y sobrevivir administrando 
+          Deberás eliminar escuadrones de Soldaditos y sobrevivir administrando
           bien tus movimientos, tus municiones y <strong>tu suerte</strong>.
         </p>
       </section>
 
+      {/* ============== CARACTERÍSTICAS PRINCIPALES ============== */}
       <section className="page-section page-section--center">
         <h2>Características principales</h2>
         <div className="page-grid page-grid--three">
@@ -65,7 +77,7 @@ export default function Inicio() {
             <p>
               Cada partida se juega en un tablero cuadrado donde las casillas
               pueden estar vacías, ocupadas por soldados o contener armas u
-              objetos.
+              objetos clave.
             </p>
           </article>
 
@@ -73,7 +85,7 @@ export default function Inicio() {
             <h3>Movimiento por dados</h3>
             <p>
               En tu turno tiras los dados y decides cómo aprovechar ese número
-              de casillas para acercarte, huir, o posicionarte mejor.
+              de casillas para acercarte, huir o posicionarte mejor.
             </p>
           </article>
 
@@ -88,15 +100,19 @@ export default function Inicio() {
         </div>
       </section>
 
+      {/* ============== SOBRE NOSOTROS ============== */}
       <section className="page-section page-section--center">
         <h2>Sobre nosotros</h2>
 
         <div className="home-hero-actions">
           <button
-            className="home-cta-secondary"
+            className="btn-militar-neo home-cta-secondary"
             onClick={() => navigate("/nosotros")}
+            type="button"
           >
-            ¡Conoce al equipo Soldaditos!
+            <span className="button-content">
+              ¡Conoce al equipo Soldaditos!
+            </span>
           </button>
         </div>
       </section>
