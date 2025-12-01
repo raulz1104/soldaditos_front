@@ -1,4 +1,4 @@
-// src/Paginas/TableroPartida.jsx (ajusta la ruta real si es distinta)
+// src/Paginas/TableroPartida.jsx
 import React, { useEffect, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
 import Tablero from "../componentes/Tablero";
@@ -11,31 +11,22 @@ export default function TableroPartida() {
   const [size, setSize] = useState(null);
   const [casillas, setCasillas] = useState([]);
   const [partida, setPartida] = useState(null);
+  const [jugadores, setJugadores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // fase de juego local
-  const [fase, setFase] = useState("colocacion");
-
-  // turnos locales de colores (por ahora estático)
-  const [coloresJugadores] = useState(["rojo", "azul", "verde"]);
-  const [turnoIndex, setTurnoIndex] = useState(0);
-  const [soldadosPorJugador, setSoldadosPorJugador] = useState({
-    rojo: 5,
-    azul: 5,
-    verde: 5,
-  });
-
   const intervaloRef = useRef(null);
 
-  const colorTurnoActual = coloresJugadores[turnoIndex];
+  // Fase local (solo para mostrar)
+  const [fase, setFase] = useState("colocacion");
 
-  // Función para obtener tablero + casillas desde el backend
+  // Cargar tablero + partida + jugadores + casillas
   const fetchTablero = async () => {
     try {
       const data = await apiGet(`/tablero/partida/${id}`);
-      // data: { partida, tablero, casillas }
+
       setPartida(data.partida || null);
+      setJugadores(data.partida?.Jugadors || []);
 
       const n =
         (data.tablero && data.tablero.n) ||
@@ -46,6 +37,10 @@ export default function TableroPartida() {
       setCasillas(data.casillas || []);
       setError("");
       setLoading(false);
+
+      if (data.partida.estado === "en curso") {
+        setFase("juego");
+      }
     } catch (err) {
       console.error("Error cargando tablero:", err);
       setError("No se pudo cargar el tablero de la partida.");
@@ -54,85 +49,71 @@ export default function TableroPartida() {
   };
 
   useEffect(() => {
-    // 1) cargar tablero la primera vez
     fetchTablero();
 
-    // 2) refrescar cada 2 segundos para simular tiempo real
     intervaloRef.current = setInterval(() => {
       fetchTablero();
-    }, 2000);
+    }, 1500);
 
     return () => {
-      if (intervaloRef.current) {
-        clearInterval(intervaloRef.current);
-      }
+      if (intervaloRef.current) clearInterval(intervaloRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
+
+  // Clic en la celda
   const handleCellClick = async (x, y) => {
-    if (fase !== "colocacion") return;
-    if (!colorTurnoActual) return;
-    if ((soldadosPorJugador[colorTurnoActual] || 0) <= 0) return;
+    if (!partida) return;
 
-    // No permitir colocar sobre muros, arbustos ni soldados ya puestos
-    const casilla = casillas.find((c) => c.x === x && c.y === y);
-    if (!casilla) return;
-    if (casilla.tipo_terreno) return;
-
-    // 1) Actualizar FRONT inmediatamente
-    setCasillas((prev) =>
-      prev.map((c) =>
-        c.x === x && c.y === y
-          ? { ...c, tipo_terreno: "soldado", color: colorTurnoActual }
-          : c
-      )
-    );
-
-    // 2) Avisar al BACK: usamos id de PARTIDA en la URL
-    try {
-      await apiPost(`/tablero/${id}/modificar-casilla`, {
-        x,
-        y,
-        tipo_terreno: "soldado",
-        id_objeto: null,
-      });
-    } catch (err) {
-      console.error("Error notificando al backend:", err);
-      // Opcional: podrías revertir el cambio en el front si falla
+    if (fase !== "colocacion") {
+      alert("Aún no implementamos la fase de juego.");
+      return;
     }
 
-    // 3) Actualizar turnos y conteo de soldados
-    setSoldadosPorJugador((prev) => {
-      const actual = prev[colorTurnoActual] || 0;
-      const nuevo = {
-        ...prev,
-        [colorTurnoActual]: Math.max(actual - 1, 0),
-      };
+    const turnoActualIndex = partida.turno_actual - 1;
+    const jugadorTurno = jugadores[turnoActualIndex];
+    if (!jugadorTurno) return;
 
-      const quedan = Object.values(nuevo).reduce((acc, v) => acc + v, 0);
+    const colorTurno = jugadorTurno.color_equipo;
 
-      if (quedan <= 0) {
-        setFase("juego");
-      } else {
-        // avanzar turno localmente
-        const n = coloresJugadores.length;
-        let siguiente = turnoIndex;
-        for (let i = 0; i < n; i++) {
-          siguiente = (siguiente + 1) % n;
-          if ((nuevo[coloresJugadores[siguiente]] || 0) > 0) {
-            break;
-          }
-        }
-        setTurnoIndex(siguiente);
-      }
+    // Buscar un soldado sin colocar del jugador del turno
+    const soldadoSinPos = jugadorTurno.Soldados.find(
+      (s) => s.pos_x === null || s.pos_y === null
+    );
 
-      return nuevo;
-    });
+    if (!soldadoSinPos) {
+      alert("Este jugador ya colocó sus 5 soldados");
+      return;
+    }
+
+    const casilla = casillas.find((c) => c.x === x && c.y === y);
+    if (!casilla) return;
+
+    if (casilla.tipo_terreno !== "normal") {
+      alert("No puedes colocar sobre obstáculo.");
+      return;
+    }
+
+    try {
+      await apiPost(`/tablero/${id}/colocar`, {
+        id_soldado: soldadoSinPos.id,
+        x,
+        y,
+      });
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.mensaje || "Error colocando soldado");
+      return;
+    }
+
+    fetchTablero();
   };
 
   if (loading) return <p>Cargando tablero...</p>;
   if (!size) return <p>No se pudo cargar el tamaño del tablero.</p>;
+
+  const jugadorTurno =
+    jugadores.length >= 2 ? jugadores[partida.turno_actual - 1] : null;
 
   return (
     <div className="juego-container">
@@ -149,35 +130,35 @@ export default function TableroPartida() {
         </div>
 
         <div className="panel-box">
-          <h3>Fase</h3>
-          <p>
-            {fase === "colocacion"
-              ? "Colocación de soldados"
-              : "Juego en curso (por implementar)"}
-          </p>
+          <h3>Turno actual</h3>
+          {jugadorTurno ? (
+            <p>
+              Turno de: <strong>{jugadorTurno.color_equipo.toUpperCase()}</strong>
+            </p>
+          ) : (
+            <p>Esperando jugadores...</p>
+          )}
         </div>
 
         <div className="panel-box">
-          <h3>Turno actual</h3>
-          {fase === "colocacion" ? (
-            <>
-              <p>
-                Turno del jugador:{" "}
-                <strong>{colorTurnoActual?.toUpperCase()}</strong>
-              </p>
-              <ul style={{ fontSize: "0.9rem", paddingLeft: "1.2rem" }}>
-                <li>ROJO: {soldadosPorJugador.rojo}</li>
-                <li>AZUL: {soldadosPorJugador.azul}</li>
-                <li>VERDE: {soldadosPorJugador.verde}</li>
-              </ul>
-              <p style={{ fontSize: "0.85rem", marginTop: "0.4rem" }}>
-                Haz clic en una casilla vacía (sin muro ni arbusto) para colocar
-                un soldado del color de tu turno.
-              </p>
-            </>
-          ) : (
-            <p>Fase de juego (por implementar).</p>
-          )}
+          <h3>Fase</h3>
+          <p>{fase === "colocacion" ? "Colocación de soldados" : "Juego en curso"}</p>
+        </div>
+
+        <div className="panel-box">
+          <h3>Soldados por jugador</h3>
+          <ul>
+            {jugadores.map((j) => {
+              const colocados = j.Soldados.filter(
+                (s) => s.pos_x !== null && s.pos_y !== null
+              ).length;
+              return (
+                <li key={j.id}>
+                  {j.color_equipo.toUpperCase()}: {colocados}/5
+                </li>
+              );
+            })}
+          </ul>
         </div>
 
         {error && (
