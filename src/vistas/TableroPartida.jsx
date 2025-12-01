@@ -6,7 +6,7 @@ import { apiGet, apiPost } from "../servicios/api";
 import "../recursos/estilos/Pantallajuego.css";
 
 export default function TableroPartida() {
-  const { id } = useParams(); // id de PARTIDA
+  const { id } = useParams();
 
   const [size, setSize] = useState(null);
   const [casillas, setCasillas] = useState([]);
@@ -17,28 +17,27 @@ export default function TableroPartida() {
 
   const intervaloRef = useRef(null);
 
-  // Fase local (solo para mostrar)
   const [fase, setFase] = useState("colocacion");
 
-  // Cargar tablero + partida + jugadores + casillas
   const fetchTablero = async () => {
     try {
-      const data = await apiGet(`/tablero/partida/${id}`);
+      const partidaData = await apiGet(`/partidas/${id}`);
+      const tableroData = await apiGet(`/tableros/${partidaData.Tablero.id}`);
 
-      setPartida(data.partida || null);
-      setJugadores(data.partida?.Jugadors || []);
+      setPartida(partidaData);
+      setJugadores(partidaData.Jugadors || []);
 
       const n =
-        (data.tablero && data.tablero.n) ||
-        (data.partida && data.partida.tamaño_tablero) ||
+        tableroData.tablero?.n ||
+        partidaData.tamaño_tablero ||
         10;
 
       setSize(n);
-      setCasillas(data.casillas || []);
+      setCasillas(tableroData.casillas || []);
       setError("");
       setLoading(false);
 
-      if (data.partida.estado === "en curso") {
+      if (partidaData.estado === "en curso") {
         setFase("juego");
       }
     } catch (err) {
@@ -60,8 +59,6 @@ export default function TableroPartida() {
     };
   }, [id]);
 
-
-  // Clic en la celda
   const handleCellClick = async (x, y) => {
     if (!partida) return;
 
@@ -72,11 +69,9 @@ export default function TableroPartida() {
 
     const turnoActualIndex = partida.turno_actual - 1;
     const jugadorTurno = jugadores[turnoActualIndex];
+
     if (!jugadorTurno) return;
 
-    const colorTurno = jugadorTurno.color_equipo;
-
-    // Buscar un soldado sin colocar del jugador del turno
     const soldadoSinPos = jugadorTurno.Soldados.find(
       (s) => s.pos_x === null || s.pos_y === null
     );
@@ -95,7 +90,7 @@ export default function TableroPartida() {
     }
 
     try {
-      await apiPost(`/tablero/${id}/colocar`, {
+      await apiPost(`/tableros/${partida.Tablero.id}/colocar`, {
         id_soldado: soldadoSinPos.id,
         x,
         y,
