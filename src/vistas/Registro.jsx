@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import { apiPost } from "../servicios/api";
+import { AuthContext } from "../contexto/AuthContext";
 
 export default function Registro() {
   const [nombre, setNombre] = useState("");
@@ -9,15 +9,13 @@ export default function Registro() {
   const [mensaje, setMensaje] = useState("");
   const navigate = useNavigate();
 
+  const { register } = useContext(AuthContext);
+
   const enviar = async (e) => {
     e.preventDefault();
     setMensaje("");
 
-    const res = await apiPost("/auth/register", {
-      nombre,
-      email,
-      contraseña: password,
-    });
+    const res = await register(nombre, email, password);
 
     if (res?.error) {
       setMensaje(res.error);
@@ -25,16 +23,10 @@ export default function Registro() {
     }
 
     if (res.token) {
-      localStorage.setItem("token", res.token);
+      navigate("/");
+    } else {
+      setMensaje("No se pudo completar el registro.");
     }
-
-    if (res.usuario?.nombre) {
-      localStorage.setItem("username", res.usuario.nombre);
-    } else if (res.nombre) {
-      localStorage.setItem("username", res.nombre);
-    }
-
-    navigate("/");
   };
 
   return (

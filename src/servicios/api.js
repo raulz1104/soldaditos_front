@@ -9,7 +9,7 @@ export async function apiPost(url, data = {}) {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {})
     },
-    body: JSON.stringify(data),
+    body: JSON.stringify(data)
   });
 
   return await res.json();
@@ -21,8 +21,10 @@ export async function apiGet(url) {
   const res = await fetch(API_URL + url, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {})
-    },
+    }
   });
 
   return await res.json();
 }
+
+export { API_URL };

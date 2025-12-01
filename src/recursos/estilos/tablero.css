@@ -1,14 +1,9 @@
 .tablero {
   display: grid;
-
-  /* 🔥 TAMAÑO FIJO (ajústalo como quieras) */
   width: 500px;
   height: 500px;
-
   border: 3px solid #222;
   background: #fff;
-
-  /* Evita que se deforme */
   box-sizing: border-box;
 }
 
@@ -19,8 +14,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-
-  aspect-ratio: 1 / 1;
+  padding: 0;
 }
 
 .celda:hover {
@@ -28,8 +22,8 @@
 }
 
 .celda img {
-  width: 70%;
-  height: 70%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   pointer-events: none;
 }
