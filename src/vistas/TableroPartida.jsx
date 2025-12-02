@@ -1,222 +1,186 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import { useParams } from "react-router-dom";
 import Tablero from "../componentes/Tablero";
-import { apiGet, apiPost } from "../servicios/api";
-import "../recursos/estilos/Pantallajuego.css";
+import { API_URL } from "../servicios/api";
+import { AuthContext } from "../contexto/AuthContext";
 
-export default function TableroPartida() {
-  const { id } = useParams(); // id de la PARTIDA
+export default function PartidaTablero() {
+  const { id } = useParams();
+  const { usuario } = useContext(AuthContext);
 
-  const [size, setSize] = useState(null);
+  const [tablero, setTablero] = useState(null);
   const [casillas, setCasillas] = useState([]);
-  const [partida, setPartida] = useState(null);
   const [jugadores, setJugadores] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [turnoActual, setTurnoActual] = useState("ROJO");
+  const [soldadoSeleccionado, setSoldadoSeleccionado] = useState(null);
+  const [estado, setEstado] = useState("");
+  const [fase, setFase] = useState("");
+  const [miJugador, setMiJugador] = useState(null); // jugador que corresponde al usuario actual
 
-  const intervaloRef = useRef(null);
-
-  // Normaliza una casilla desde diferentes formas que el backend pueda devolverla
-  const normalizeCasilla = (c) => {
-    // defensivo: c puede ser undefined/null
-    if (!c) return null;
-
-    // Preferir los campos con el nombre que use el backend, pero tolerar variaciones
-    const tipo_terreno =
-      (typeof c.tipo_terreno !== "undefined" && c.tipo_terreno) ||
-      (typeof c.tipoTerreno !== "undefined" && c.tipoTerreno) ||
-      (typeof c.tipo !== "undefined" && c.tipo) ||
-      "normal";
-
-    const tipo_objeto =
-      (typeof c.tipo_objeto !== "undefined" && c.tipo_objeto) ||
-      (typeof c.tipoObjeto !== "undefined" && c.tipoObjeto) ||
-      (typeof c.tipo_obj !== "undefined" && c.tipo_obj) ||
-      "sin_objeto";
-
-    return {
-      id: c.id,
-      id_tablero: c.id_tablero || c.idTablero || null,
-      x: Number(c.x),
-      y: Number(c.y),
-      tipo_terreno,
-      tipo_objeto,
-      Objeto: c.Objeto || c.objeto || null,
-      raw: c
-    };
-  };
-
-  const fetchAll = async () => {
-    try {
-      setError("");
-      setLoading(true);
-
-      // 1) Traer partida
-      const partidaData = await apiGet(`/partidas/${id}`);
-      setPartida(partidaData);
-      setJugadores(partidaData.Jugadors || []);
-
-      // 2) Intentar traer tablero completo (tablero + casillas)
-      let tableroData = null;
-      try {
-        tableroData = await apiGet(`/tablero/${id}`);
-      } catch (errTab) {
-        console.warn("No se pudo obtener /tablero/:id (intentar /tablero/:id/casillas):", errTab);
-        tableroData = null;
-      }
-
-      let casillasArr = [];
-
-      if (tableroData && Array.isArray(tableroData.casillas)) {
-        // Respuesta tipo { tablero, casillas }
-        const rawCasillas = tableroData.casillas;
-        casillasArr = rawCasillas.map(normalizeCasilla).filter(Boolean);
-        // tamaño: buscar en tableroData.tablero.n o en otras variantes
-        const nFromTablero =
-          (tableroData.tablero && tableroData.tablero.n) ||
-          tableroData.n ||
-          partidaData.tamaño_tablero;
-        setSize(nFromTablero || partidaData.tamaño_tablero || 10);
-      } else if (tableroData && Array.isArray(tableroData)) {
-        // Si backend devolvió directamente array de casillas (raro)
-        casillasArr = tableroData.map(normalizeCasilla).filter(Boolean);
-        setSize(partidaData.tamaño_tablero || 10);
-      } else {
-        // Fallback: pedir solo casillas con endpoint /tablero/:id/casillas
-        try {
-          const casillasOnly = await apiGet(`/tablero/${id}/casillas`);
-          const raw = Array.isArray(casillasOnly) ? casillasOnly : (casillasOnly.casillas || []);
-          casillasArr = raw.map(normalizeCasilla).filter(Boolean);
-          setSize(partidaData.tamaño_tablero || 10);
-        } catch (errCas) {
-          console.error("No se pudo obtener las casillas (fallback):", errCas);
-          setError("No se pudo cargar las casillas del tablero.");
-        }
-      }
-
-      // Forzar nueva referencia para que React re-renderice el tablero
-      setCasillas([...casillasArr]);
-
-      // logs para debugging (puedes borrarlos luego)
-      console.log("PARTIDA (fetchAll):", partidaData && partidaData.id, "estado:", partidaData && partidaData.estado, "tamaño_tablero:", partidaData && partidaData.tamaño_tablero);
-      console.log("TABLERO respuesta raw:", tableroData);
-      console.log("CASILLAS normalizadas (primeras 10):", casillasArr.slice(0, 10));
-    } catch (err) {
-      console.error("Error cargando tablero:", err);
-      setError("No se pudo cargar el tablero de la partida.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  // ================= POLLING ===================
   useEffect(() => {
-    fetchAll();
-    intervaloRef.current = setInterval(fetchAll, 1500);
-    return () => clearInterval(intervaloRef.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+    actualizarPartida();
+    const intervalo = setInterval(actualizarPartida, 2000);
+    return () => clearInterval(intervalo);
+  }, []);
 
-  const handleCellClick = async (x, y) => {
-    if (!partida) return;
+  const actualizarPartida = async () => {
+    try {
+      const res = await fetch(`${API_URL}/partidas/${id}`);
+      const data = await res.json();
 
-    // Acepta estados "colocacion" o "preparando" según tus flows
-    if (partida.estado !== "colocacion" && partida.estado !== "preparando") {
-      alert("Aún no implementamos la fase de juego.");
+      const jugadoresData = data.Jugadors || [];
+      setJugadores(jugadoresData);
+
+      // Identificar el jugador actual en la partida
+      const jugadorUsuario = jugadoresData.find(j => j.id_usuario === usuario.id);
+      setMiJugador(jugadorUsuario || null);
+
+      // Turno actual según backend (color)
+      setTurnoActual((data.turno_actual || "rojo").toUpperCase());
+
+      setEstado(data.estado);
+      setFase(data.estado === "preparando" ? "Colocación de soldados" : "En curso");
+
+      // Actualizamos casillas con soldados visibles
+      const casillasActualizadas = data.Tablero.Casillas.map(c => {
+        const soldado = jugadoresData.flatMap(j => j.Soldados)
+          .find(s => s.pos_x === c.x && s.pos_y === c.y);
+
+        let tipo_terreno = c.tipo_terreno;
+        if (soldado) {
+          const jugadorDelSoldado = jugadoresData.find(j => j.id === soldado.id_jugador);
+          if (jugadorDelSoldado) {
+            tipo_terreno = jugadorDelSoldado.color_equipo.toUpperCase() === "ROJO"
+              ? "soldado_rojo"
+              : "soldado_azul";
+          }
+        }
+
+        return {
+          ...c,
+          soldado: soldado || null,
+          tipo_terreno,
+        };
+      });
+      setCasillas(casillasActualizadas);
+
+      setTablero({ n: data.Tablero.n });
+    } catch (err) {
+      console.error("Error cargando partida:", err);
+    }
+  };
+
+  // ================= SELECCIÓN DE SOLDADOS ===================
+  const jugadorEnTurno = jugadores.find(j => j.color_equipo.toUpperCase() === turnoActual);
+  const soldadosDisponibles = jugadorEnTurno?.Soldados.filter(
+    s => s.pos_x === null && s.pos_y === null
+  ) || [];
+
+  const seleccionarSoldado = (s) => {
+    if (!miJugador) {
+      alert("No se pudo identificar tu jugador en la partida.");
       return;
     }
 
-    const turnoIndex = partida.turno_actual - 1;
-    const jugadorTurno = jugadores[turnoIndex];
-    if (!jugadorTurno) return;
-
-    const soldadoSinPos = (jugadorTurno.Soldados || []).find(
-      (s) => s.pos_x === null || s.pos_y === null
-    );
-
-    if (!soldadoSinPos) {
-      alert("Ese jugador ya colocó sus soldados.");
+    // Verificamos que el soldado pertenece a mi jugador
+    if (s.id_jugador !== miJugador.id) {
+      alert("Este soldado no te pertenece.");
       return;
     }
 
-    const casilla = casillas.find((c) => c.x === x && c.y === y);
-    if (!casilla || casilla.tipo_terreno !== "normal") {
-      alert("No puedes colocar aquí.");
+    // Verificación adicional: solo permitir si es mi turno
+    if (miJugador.color_equipo.toUpperCase() !== turnoActual) {
+      alert(`No es tu turno. Turno actual: ${turnoActual}`);
+      return;
+    }
+
+    setSoldadoSeleccionado(s);
+  };
+
+  // ================= MANEJO CLICK CASILLA ===================
+  const manejarClickCasilla = async (x, y) => {
+    if (!soldadoSeleccionado) return;
+
+    if (!miJugador || soldadoSeleccionado.id_jugador !== miJugador.id) {
+      alert("Este soldado no te pertenece.");
+      setSoldadoSeleccionado(null);
       return;
     }
 
     try {
-      await apiPost(`/tablero/${id}/colocar`, {
-        id_soldado: soldadoSinPos.id,
-        x,
-        y,
+      const res = await fetch(`${API_URL}/tablero/${id}/colocar`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id_soldado: soldadoSeleccionado.id,
+          x,
+          y,
+        }),
       });
-    } catch (err) {
-      alert(err.response && err.response.data && err.response.data.mensaje ? err.response.data.mensaje : "Error colocando soldado");
-      return;
-    }
 
-    // recargar
-    fetchAll();
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.mensaje || "Error desconocido al colocar soldado");
+      }
+
+      setSoldadoSeleccionado(null);
+    } catch (err) {
+      alert(err.message);
+    }
   };
 
-  if (loading) return <p>Cargando tablero...</p>;
-  if (!size) return <p>No se pudo cargar el tamaño del tablero.</p>;
+  // ================= PASAR TURNO ===================
+  const pasarTurno = async () => {
+    try {
+      const res = await fetch(`${API_URL}/tablero/${id}/cambiar-turno`, {
+        method: "POST",
+      });
+      if (!res.ok) throw new Error("No se pudo cambiar turno");
+      const data = await res.json();
+      setTurnoActual(data.turno_actual.toUpperCase());
+      setSoldadoSeleccionado(null);
+    } catch (err) {
+      console.error("Error cambiando turno:", err);
+      alert("No se pudo cambiar turno");
+    }
+  };
 
-  const jugadorTurno =
-    jugadores.length >= 2 ? jugadores[partida.turno_actual - 1] : null;
+  if (!tablero) return <h2>Cargando...</h2>;
 
   return (
-    <div className="juego-container">
-      <div className="tablero-container">
-        <Tablero
-          size={size}
-          casillas={casillas}
-          onCellClick={handleCellClick}
-        />
-      </div>
+    <div style={{ padding: 20 }}>
+      <h1>Partida #{id}</h1>
+      <p><strong>Estado:</strong> {estado}</p>
+      <p><strong>Fase:</strong> {fase}</p>
+      <p><strong>Turno actual:</strong> {turnoActual}</p>
 
-      <aside className="panel-lateral">
-        <h2>Partida #{id}</h2>
+      {soldadosDisponibles.length === 0 && (
+        <button onClick={pasarTurno} style={{ marginBottom: 10 }}>
+          Pasar Turno
+        </button>
+      )}
 
-        <div className="panel-box">
-          <h3>Estado</h3>
-          <p>{partida && partida.estado}</p>
-        </div>
+      <h3>Selecciona un soldado:</h3>
+      {soldadosDisponibles.length === 0 && <p>No quedan soldados disponibles</p>}
+      {soldadosDisponibles.map(s => (
+        <button
+          key={s.id}
+          onClick={() => seleccionarSoldado(s)}
+          style={{
+            marginRight: 5,
+            backgroundColor: soldadoSeleccionado?.id === s.id ? "yellow" : "white",
+          }}
+        >
+          Soldado {s.id}
+        </button>
+      ))}
 
-        <div className="panel-box">
-          <h3>Turno actual</h3>
-          {jugadorTurno ? (
-            <p>
-              Turno de: <strong>{(jugadorTurno.color_equipo || jugadorTurno.nombre_equipo || "").toUpperCase()}</strong>
-            </p>
-          ) : (
-            <p>Esperando jugadores...</p>
-          )}
-        </div>
-
-        <div className="panel-box">
-          <h3>Soldados por jugador</h3>
-          <ul>
-            {jugadores.map((j) => {
-              const colocados = (j.Soldados || []).filter(
-                (s) => s.pos_x !== null && s.pos_y !== null
-              ).length;
-              return (
-                <li key={j.id}>
-                  {(j.color_equipo || j.nombre_equipo || "").toUpperCase()}: {colocados}/5
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        {error && (
-          <div className="panel-box" style={{ borderColor: "salmon" }}>
-            <h3>Error</h3>
-            <p style={{ color: "salmon" }}>{error}</p>
-          </div>
-        )}
-      </aside>
+      <Tablero
+        size={tablero.n}
+        casillas={casillas}
+        onCellClick={manejarClickCasilla}
+      />
     </div>
   );
 }
