@@ -17,17 +17,16 @@ export default function TableroPartida() {
 
   const intervaloRef = useRef(null);
 
-  // Cargar datos correctos del backend
   const fetchAll = async () => {
     try {
       setError("");
 
-      // 1) Trae los datos de la partida
+      // 1) Traer partida
       const partidaData = await apiGet(`/partidas/${id}`);
       setPartida(partidaData);
       setJugadores(partidaData.Jugadors || []);
 
-      // 2) Trae tablero + casillas
+      // 2) Tablero + casillas
       const tableroData = await apiGet(`/tablero/${id}`);
 
       setSize(
@@ -36,7 +35,12 @@ export default function TableroPartida() {
         10
       );
 
-      setCasillas(tableroData.casillas || []);
+      // FIX → siempre nuevo array para forzar re-render
+      setCasillas(
+        Array.isArray(tableroData.casillas)
+          ? [...tableroData.casillas]
+          : []
+      );
 
       setLoading(false);
     } catch (err) {
