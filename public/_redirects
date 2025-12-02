@@ -1,1 +1,8 @@
 /* /index.html 200
+
+/api/*    https://soldaditos.onrender.com/:splat   200
+/tablero/*    https://soldaditos.onrender.com/:splat   200
+/partidas/*   https://soldaditos.onrender.com/:splat   200
+
+# Todo lo demás para React Router
+/*      /index.html     200
