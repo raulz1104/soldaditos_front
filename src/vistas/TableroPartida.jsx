@@ -6,7 +6,7 @@ import { apiGet, apiPost } from "../servicios/api";
 import "../recursos/estilos/Pantallajuego.css";
 
 export default function TableroPartida() {
-  const { id } = useParams();
+  const { id } = useParams(); // id de PARTIDA
 
   const [size, setSize] = useState(null);
   const [casillas, setCasillas] = useState([]);
@@ -19,39 +19,48 @@ export default function TableroPartida() {
 
   const [fase, setFase] = useState("colocacion");
 
-  const fetchTablero = async () => {
+  /* =====================================================
+     CARGAR PARTIDA (jugadores + tamaño_tablero)
+     ===================================================== */
+  const cargarPartida = async () => {
+    const data = await apiGet(`/partidas/${id}`);
+    setPartida(data);
+    setJugadores(data.Jugadors || []);
+
+    if (data.estado === "en curso") setFase("juego");
+
+    setSize(data.tamaño_tablero);
+  };
+
+  /* =====================================================
+     CARGAR CASILLAS (tablero)
+     ===================================================== */
+  const cargarTablero = async () => {
+    const tableroData = await apiGet(`/tablero/${id}`);
+    setCasillas(tableroData.casillas || []);
+  };
+
+  /* =====================================================
+     FETCH PRINCIPAL
+     ===================================================== */
+  const fetchTodo = async () => {
     try {
-      const partidaData = await apiGet(`/partidas/${id}`);
-      const tableroData = await apiGet(`/tableros/${partidaData.Tablero.id}`);
-
-      setPartida(partidaData);
-      setJugadores(partidaData.Jugadors || []);
-
-      const n =
-        tableroData.tablero?.n ||
-        partidaData.tamaño_tablero ||
-        10;
-
-      setSize(n);
-      setCasillas(tableroData.casillas || []);
-      setError("");
+      await cargarPartida();
+      await cargarTablero();
       setLoading(false);
-
-      if (partidaData.estado === "en curso") {
-        setFase("juego");
-      }
+      setError("");
     } catch (err) {
-      console.error("Error cargando tablero:", err);
-      setError("No se pudo cargar el tablero de la partida.");
+      console.error("Error cargando:", err);
+      setError("No se pudo cargar la partida.");
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchTablero();
+    fetchTodo();
 
     intervaloRef.current = setInterval(() => {
-      fetchTablero();
+      fetchTodo();
     }, 1500);
 
     return () => {
@@ -59,6 +68,9 @@ export default function TableroPartida() {
     };
   }, [id]);
 
+  /* =====================================================
+     COLCAR SOLDADO
+     ===================================================== */
   const handleCellClick = async (x, y) => {
     if (!partida) return;
 
@@ -67,9 +79,7 @@ export default function TableroPartida() {
       return;
     }
 
-    const turnoActualIndex = partida.turno_actual - 1;
-    const jugadorTurno = jugadores[turnoActualIndex];
-
+    const jugadorTurno = jugadores[partida.turno_actual - 1];
     if (!jugadorTurno) return;
 
     const soldadoSinPos = jugadorTurno.Soldados.find(
@@ -90,21 +100,20 @@ export default function TableroPartida() {
     }
 
     try {
-      await apiPost(`/tableros/${partida.Tablero.id}/colocar`, {
+      await apiPost(`/tablero/${id}/colocar`, {
         id_soldado: soldadoSinPos.id,
         x,
         y,
       });
     } catch (err) {
-      console.error(err);
       alert(err.response?.data?.mensaje || "Error colocando soldado");
       return;
     }
 
-    fetchTablero();
+    fetchTodo();
   };
 
-  if (loading) return <p>Cargando tablero...</p>;
+  if (loading) return <p>Cargando partida...</p>;
   if (!size) return <p>No se pudo cargar el tamaño del tablero.</p>;
 
   const jugadorTurno =
@@ -121,7 +130,7 @@ export default function TableroPartida() {
 
         <div className="panel-box">
           <h3>Estado</h3>
-          <p>{partida?.estado || "Desconocido"}</p>
+          <p>{partida.estado}</p>
         </div>
 
         <div className="panel-box">
