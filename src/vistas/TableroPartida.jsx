@@ -27,12 +27,16 @@ export default function TableroPartida() {
       setPartida(partidaData);
       setJugadores(partidaData.Jugadors || []);
 
-      // 2) Trae tamaño y casillas del tablero
+      // 2) Trae tablero + casillas
       const tableroData = await apiGet(`/tablero/${id}`);
-      const casillasData = await apiGet(`/tablero/${id}/casillas`);
 
-      setSize(tableroData.n || partidaData.tamaño_tablero || 10);
-      setCasillas(casillasData || []);
+      setSize(
+        tableroData.tablero?.n ||
+        partidaData.tamaño_tablero ||
+        10
+      );
+
+      setCasillas(tableroData.casillas || []);
 
       setLoading(false);
     } catch (err) {
@@ -98,7 +102,11 @@ export default function TableroPartida() {
   return (
     <div className="juego-container">
       <div className="tablero-container">
-        <Tablero size={size} casillas={casillas} onCellClick={handleCellClick} />
+        <Tablero
+          size={size}
+          casillas={casillas}
+          onCellClick={handleCellClick}
+        />
       </div>
 
       <aside className="panel-lateral">
