@@ -6,7 +6,7 @@ import { apiGet, apiPost } from "../servicios/api";
 import "../recursos/estilos/Pantallajuego.css";
 
 export default function TableroPartida() {
-  const { id } = useParams(); // id de PARTIDA
+  const { id } = useParams(); // id de la PARTIDA
 
   const [size, setSize] = useState(null);
   const [casillas, setCasillas] = useState([]);
@@ -17,71 +17,59 @@ export default function TableroPartida() {
 
   const intervaloRef = useRef(null);
 
-  const [fase, setFase] = useState("colocacion");
-
-  /* =====================================================
-     CARGAR PARTIDA (jugadores + tamaño_tablero)
-     ===================================================== */
-  const cargarPartida = async () => {
-    const data = await apiGet(`/partidas/${id}`);
-    setPartida(data);
-    setJugadores(data.Jugadors || []);
-
-    if (data.estado === "en curso") setFase("juego");
-
-    setSize(data.tamaño_tablero);
-  };
-
-  /* =====================================================
-     CARGAR CASILLAS (tablero)
-     ===================================================== */
-  const cargarTablero = async () => {
-    const tableroData = await apiGet(`/tablero/${id}`);
-    setCasillas(tableroData.casillas || []);
-  };
-
-  /* =====================================================
-     FETCH PRINCIPAL
-     ===================================================== */
-  const fetchTodo = async () => {
+  // ===============================
+  // CARGAR DATOS DEL BACKEND
+  // ===============================
+  const fetchAll = async () => {
     try {
-      await cargarPartida();
-      await cargarTablero();
-      setLoading(false);
       setError("");
+
+      // 1) GET /partidas/:id  → estado, tamaño, jugadores
+      const partidaData = await apiGet(`/partidas/${id}`);
+      setPartida(partidaData);
+      setJugadores(partidaData.Jugadors || []);
+
+      // 2) GET /tablero/:id → tamaño n y casillas
+      const tableroData = await apiGet(`/tablero/${id}`);
+      setSize(tableroData.n || partidaData.tamaño_tablero || 10);
+      setCasillas(tableroData.casillas || []);
+
+      setLoading(false);
     } catch (err) {
-      console.error("Error cargando:", err);
-      setError("No se pudo cargar la partida.");
+      console.error("Error cargando tablero:", err);
+      setError("No se pudo cargar el tablero de la partida.");
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchTodo();
+    fetchAll();
 
-    intervaloRef.current = setInterval(() => {
-      fetchTodo();
-    }, 1500);
-
-    return () => {
-      if (intervaloRef.current) clearInterval(intervaloRef.current);
-    };
+    intervaloRef.current = setInterval(fetchAll, 1500);
+    return () => clearInterval(intervaloRef.current);
   }, [id]);
 
-  /* =====================================================
-     COLCAR SOLDADO
-     ===================================================== */
+  // ===============================
+  // COLOCAR SOLDADO
+  // ===============================
   const handleCellClick = async (x, y) => {
     if (!partida) return;
 
-    if (fase !== "colocacion") {
+    // Solo fase colocación
+    if (partida.estado !== "colocacion") {
       alert("Aún no implementamos la fase de juego.");
       return;
     }
 
-    const jugadorTurno = jugadores[partida.turno_actual - 1];
+    // turnoActual es 1 o 2 → índice = turno - 1
+    const turnoActualIndex = partida.turno_actual - 1;
+    const jugadorTurno = jugadores[turnoActualIndex];
     if (!jugadorTurno) return;
 
+    // Color del jugador del turno
+    const colorTurno = jugadorTurno.color_equipo;
+
+    // Buscar soldado sin posición
     const soldadoSinPos = jugadorTurno.Soldados.find(
       (s) => s.pos_x === null || s.pos_y === null
     );
@@ -91,29 +79,34 @@ export default function TableroPartida() {
       return;
     }
 
+    // Validar casilla
     const casilla = casillas.find((c) => c.x === x && c.y === y);
-    if (!casilla) return;
-
-    if (casilla.tipo_terreno !== "normal") {
-      alert("No puedes colocar sobre obstáculo.");
+    if (!casilla || casilla.tipo_terreno !== "normal") {
+      alert("No puedes colocar sobre obstáculo o casilla ocupada.");
       return;
     }
 
     try {
+      // POST /tablero/:id/colocar
       await apiPost(`/tablero/${id}/colocar`, {
         id_soldado: soldadoSinPos.id,
         x,
         y,
       });
     } catch (err) {
+      console.error(err);
       alert(err.response?.data?.mensaje || "Error colocando soldado");
       return;
     }
 
-    fetchTodo();
+    // Refrescar tablero
+    fetchAll();
   };
 
-  if (loading) return <p>Cargando partida...</p>;
+  // ===============================
+  // RENDER
+  // ===============================
+  if (loading) return <p>Cargando tablero...</p>;
   if (!size) return <p>No se pudo cargar el tamaño del tablero.</p>;
 
   const jugadorTurno =
@@ -130,23 +123,19 @@ export default function TableroPartida() {
 
         <div className="panel-box">
           <h3>Estado</h3>
-          <p>{partida.estado}</p>
+          <p>{partida?.estado}</p>
         </div>
 
         <div className="panel-box">
           <h3>Turno actual</h3>
           {jugadorTurno ? (
             <p>
-              Turno de: <strong>{jugadorTurno.color_equipo.toUpperCase()}</strong>
+              Turno de:{" "}
+              <strong>{jugadorTurno.color_equipo.toUpperCase()}</strong>
             </p>
           ) : (
             <p>Esperando jugadores...</p>
           )}
-        </div>
-
-        <div className="panel-box">
-          <h3>Fase</h3>
-          <p>{fase === "colocacion" ? "Colocación de soldados" : "Juego en curso"}</p>
         </div>
 
         <div className="panel-box">
