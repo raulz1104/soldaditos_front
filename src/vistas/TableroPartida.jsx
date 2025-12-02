@@ -15,9 +15,10 @@ export default function PartidaTablero() {
   const [soldadoSeleccionado, setSoldadoSeleccionado] = useState(null);
   const [estado, setEstado] = useState("");
   const [fase, setFase] = useState("");
-  const [miJugador, setMiJugador] = useState(null); // jugador que corresponde al usuario actual
+  const [miJugador, setMiJugador] = useState(null);
+  const [accion, setAccion] = useState("mover");
+  const [armaSeleccionada, setArmaSeleccionada] = useState("");
 
-  // ================= POLLING ===================
   useEffect(() => {
     actualizarPartida();
     const intervalo = setInterval(actualizarPartida, 2000);
@@ -32,36 +33,62 @@ export default function PartidaTablero() {
       const jugadoresData = data.Jugadors || [];
       setJugadores(jugadoresData);
 
-      // Identificar el jugador actual en la partida
       const jugadorUsuario = jugadoresData.find(j => j.id_usuario === usuario.id);
       setMiJugador(jugadorUsuario || null);
-
-      // Turno actual según backend (color)
-      setTurnoActual((data.turno_actual || "rojo").toUpperCase());
 
       setEstado(data.estado);
       setFase(data.estado === "preparando" ? "Colocación de soldados" : "En curso");
 
-      // Actualizamos casillas con soldados visibles
+      let turnoColor = "ROJO";
+      if (data.estado === "en curso" || data.turno_actual) {
+        if (typeof data.turno_actual === "string") {
+          turnoColor = data.turno_actual.toUpperCase();
+        } else if (typeof data.turno_actual === "number") {
+          turnoColor = data.turno_actual === 1 ? "ROJO" : "AZUL";
+        }
+      }
+      setTurnoActual(turnoColor);
+
+      const todosColocados = jugadoresData.every(j =>
+        j.Soldados.every(s => s.pos_x !== null && s.pos_y !== null)
+      );
+
+      if (data.estado === "preparando" && todosColocados) {
+        try {
+          const resComenzar = await fetch(`${API_URL}/partidas/${id}/comenzar`, { method: "POST" });
+          const dataComenzar = await resComenzar.json();
+          if (resComenzar.ok) {
+            setEstado("en curso");
+            setFase("En curso");
+            const ultimoJugador = jugadoresData.find(j =>
+              j.Soldados.some(s => s.pos_x === null || s.pos_y === null)
+            );
+            setTurnoActual(ultimoJugador ? ultimoJugador.color_equipo.toUpperCase() : "ROJO");
+          }
+        } catch (err) {
+          console.error("Error iniciando partida:", err);
+        }
+      }
+
       const casillasActualizadas = data.Tablero.Casillas.map(c => {
         const soldado = jugadoresData.flatMap(j => j.Soldados)
-          .find(s => s.pos_x === c.x && s.pos_y === c.y);
+          .find(s => s.pos_x === c.x && s.pos_y === c.y && s.id_jugador !== null);
 
         let tipo_terreno = c.tipo_terreno;
+        let vida = null;
+        let seleccionado = false;
         if (soldado) {
           const jugadorDelSoldado = jugadoresData.find(j => j.id === soldado.id_jugador);
           if (jugadorDelSoldado) {
             tipo_terreno = jugadorDelSoldado.color_equipo.toUpperCase() === "ROJO"
               ? "soldado_rojo"
               : "soldado_azul";
+            vida = soldado.vida;
+            seleccionado = soldadoSeleccionado?.id === soldado.id;
           }
         }
 
-        return {
-          ...c,
-          soldado: soldado || null,
-          tipo_terreno,
-        };
+        return { ...c, soldado: soldado || null, tipo_terreno, vida, seleccionado };
       });
       setCasillas(casillasActualizadas);
 
@@ -71,77 +98,88 @@ export default function PartidaTablero() {
     }
   };
 
-  // ================= SELECCIÓN DE SOLDADOS ===================
   const jugadorEnTurno = jugadores.find(j => j.color_equipo.toUpperCase() === turnoActual);
-  const soldadosDisponibles = jugadorEnTurno?.Soldados.filter(
-    s => s.pos_x === null && s.pos_y === null
+  const soldadosDisponibles = jugadorEnTurno?.Soldados.filter(s =>
+    estado === "preparando" ? s.pos_x === null && s.pos_y === null : s.pos_x !== null && s.pos_y !== null
   ) || [];
 
   const seleccionarSoldado = (s) => {
-    if (!miJugador) {
-      alert("No se pudo identificar tu jugador en la partida.");
-      return;
-    }
-
-    // Verificamos que el soldado pertenece a mi jugador
-    if (s.id_jugador !== miJugador.id) {
-      alert("Este soldado no te pertenece.");
-      return;
-    }
-
-    // Verificación adicional: solo permitir si es mi turno
-    if (miJugador.color_equipo.toUpperCase() !== turnoActual) {
-      alert(`No es tu turno. Turno actual: ${turnoActual}`);
-      return;
-    }
-
+    if (!miJugador) return;
+    if (s.id_jugador !== miJugador.id) return;
+    if (miJugador.color_equipo.toUpperCase() !== turnoActual) return;
     setSoldadoSeleccionado(s);
   };
 
-  // ================= MANEJO CLICK CASILLA ===================
   const manejarClickCasilla = async (x, y) => {
     if (!soldadoSeleccionado) return;
 
-    if (!miJugador || soldadoSeleccionado.id_jugador !== miJugador.id) {
-      alert("Este soldado no te pertenece.");
-      setSoldadoSeleccionado(null);
-      return;
-    }
-
-    try {
-      const res = await fetch(`${API_URL}/tablero/${id}/colocar`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id_soldado: soldadoSeleccionado.id,
-          x,
-          y,
-        }),
-      });
-
-      if (!res.ok) {
+    if (estado === "preparando") {
+      try {
+        const res = await fetch(`${API_URL}/tablero/${id}/colocar`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id_soldado: soldadoSeleccionado.id,
+            x,
+            y,
+          }),
+        });
         const data = await res.json();
-        throw new Error(data.mensaje || "Error desconocido al colocar soldado");
+        if (!res.ok) throw new Error(data.mensaje || "Error colocando soldado");
+        setSoldadoSeleccionado(null);
+      } catch (err) {
+        alert(err.message);
       }
-
-      setSoldadoSeleccionado(null);
-    } catch (err) {
-      alert(err.message);
+    } else if (estado === "en curso") {
+      if (accion === "mover") {
+        try {
+          const res = await fetch(`${API_URL}/tablero/${id}/mover`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              id_soldado: soldadoSeleccionado.id,
+              to_x: x,
+              to_y: y,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.mensaje || "Error moviendo soldado");
+          setSoldadoSeleccionado(null);
+        } catch (err) {
+          alert(err.message);
+        }
+      } else if (accion === "atacar") {
+        if (!armaSeleccionada) return;
+        try {
+          const res = await fetch(`${API_URL}/tablero/${id}/atacar`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              id_soldado: soldadoSeleccionado.id,
+              arma: armaSeleccionada,
+              to_x: x,
+              to_y: y,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.mensaje || "Error atacando");
+          setSoldadoSeleccionado(null);
+        } catch (err) {
+          alert(err.message);
+        }
+      }
     }
   };
 
-  // ================= PASAR TURNO ===================
   const pasarTurno = async () => {
+    if (!miJugador || miJugador.color_equipo.toUpperCase() !== turnoActual) return;
     try {
-      const res = await fetch(`${API_URL}/tablero/${id}/cambiar-turno`, {
-        method: "POST",
-      });
-      if (!res.ok) throw new Error("No se pudo cambiar turno");
+      const res = await fetch(`${API_URL}/tablero/${id}/cambiar-turno`, { method: "POST" });
       const data = await res.json();
+      if (!res.ok) throw new Error(data.mensaje || "Error cambiando turno");
       setTurnoActual(data.turno_actual.toUpperCase());
       setSoldadoSeleccionado(null);
     } catch (err) {
-      console.error("Error cambiando turno:", err);
       alert("No se pudo cambiar turno");
     }
   };
@@ -151,15 +189,14 @@ export default function PartidaTablero() {
   return (
     <div style={{ padding: 20 }}>
       <h1>Partida #{id}</h1>
-      <p><strong>Estado:</strong> {estado}</p>
-      <p><strong>Fase:</strong> {fase}</p>
-      <p><strong>Turno actual:</strong> {turnoActual}</p>
+      <p>Estado: {estado}</p>
+      <p>Fase: {fase}</p>
+      <p>Turno actual: {turnoActual}</p>
 
-      {soldadosDisponibles.length === 0 && (
-        <button onClick={pasarTurno} style={{ marginBottom: 10 }}>
-          Pasar Turno
-        </button>
-      )}
+      <button onClick={pasarTurno} style={{ marginBottom: 10 }}
+        disabled={!miJugador || miJugador.color_equipo.toUpperCase() !== turnoActual}>
+        Pasar Turno
+      </button>
 
       <h3>Selecciona un soldado:</h3>
       {soldadosDisponibles.length === 0 && <p>No quedan soldados disponibles</p>}
@@ -167,20 +204,37 @@ export default function PartidaTablero() {
         <button
           key={s.id}
           onClick={() => seleccionarSoldado(s)}
-          style={{
-            marginRight: 5,
-            backgroundColor: soldadoSeleccionado?.id === s.id ? "yellow" : "white",
-          }}
+          style={{ marginRight: 5, backgroundColor: soldadoSeleccionado?.id === s.id ? "yellow" : "white" }}
         >
-          Soldado {s.id}
+          Soldado {s.id} (Vida: {s.vida})
         </button>
       ))}
 
-      <Tablero
-        size={tablero.n}
-        casillas={casillas}
-        onCellClick={manejarClickCasilla}
-      />
+      {estado === "en curso" && soldadoSeleccionado &&
+        <div style={{ marginTop: 10 }}>
+          <label>
+            Acción:
+            <select value={accion} onChange={e => setAccion(e.target.value)}>
+              <option value="mover">Mover</option>
+              <option value="atacar">Atacar</option>
+            </select>
+          </label>
+          {accion === "atacar" &&
+            <div>
+              <label>
+                Arma:
+                <select value={armaSeleccionada} onChange={e => setArmaSeleccionada(e.target.value)}>
+                  {miJugador?.Armas.filter(a => a.municion > 0).map(a => (
+                    <option key={a.id} value={a.nombre}>{a.nombre} ({a.municion})</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          }
+        </div>
+      }
+
+      <Tablero size={tablero.n} casillas={casillas} onCellClick={manejarClickCasilla} />
     </div>
   );
 }
